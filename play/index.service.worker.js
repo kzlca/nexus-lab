@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1797435242|6788418';
+const CACHE_VERSION = '1797435242|6788418|nexus-lab-pwa-cache-v2';
 /** @type {string} */
 const CACHE_PREFIX = 'NEXUS LAB-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
@@ -20,20 +20,30 @@ const CACHED_FILES = ["index.html","index.js","index.offline.html","index.icon.p
 const CACHEABLE_FILES = ["index.wasm","index.pck"];
 const FULL_CACHE = CACHED_FILES.concat(CACHEABLE_FILES);
 
+// NEXUS_LAB_PWA_CACHE_V2
 self.addEventListener('install', (event) => {
-	event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CACHED_FILES)));
+	event.waitUntil(
+		caches.open(CACHE_NAME)
+			.then((cache) => cache.addAll(CACHED_FILES))
+			.then(() => self.skipWaiting())
+	);
 });
 
 self.addEventListener('activate', (event) => {
-	event.waitUntil(caches.keys().then(
-		function (keys) {
-			// Remove old caches.
-			return Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key)));
+	event.waitUntil((async () => {
+		const keys = await caches.keys();
+		await Promise.all(
+			keys
+				.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+				.map((key) => caches.delete(key))
+		);
+		if ('navigationPreload' in self.registration) {
+			try { await self.registration.navigationPreload.enable(); } catch (error) {
+				console.warn('[NEXUS LAB PWA] Navigation preload unavailable:', error);
+			}
 		}
-	).then(function () {
-		// Enable navigation preload if available.
-		return ('navigationPreload' in self.registration) ? self.registration.navigationPreload.enable() : Promise.resolve();
-	}));
+		await self.clients.claim();
+	})());
 });
 
 /**
@@ -59,88 +69,116 @@ function ensureCrossOriginIsolationHeaders(response) {
 	return newResponse;
 }
 
-/**
- * Calls fetch and cache the result if it is cacheable
- * @param {FetchEvent} event
- * @param {Cache} cache
- * @param {boolean} isCacheable
- * @returns {Response}
- */
-async function fetchAndCache(event, cache, isCacheable) {
-	// Use the preloaded response, if it's there
-	/** @type { Response } */
-	let response = await event.preloadResponse;
-	if (response == null) {
-		// Or, go over network.
-		response = await self.fetch(event.request);
+self.addEventListener('fetch', (event) => {
+	const request = event.request;
+	if (request.method !== 'GET') return;
+
+	const requestUrl = new URL(request.url);
+	const scopeUrl = new URL(self.registration.scope);
+	const inScope = requestUrl.origin === scopeUrl.origin && requestUrl.pathname.startsWith(scopeUrl.pathname);
+	const relativePath = inScope ? requestUrl.pathname.slice(scopeUrl.pathname.length) : '';
+	const isNavigate = request.mode === 'navigate';
+	const isLargeAsset = inScope && CACHEABLE_FILES.includes(relativePath);
+	const isPrecachedAsset = inScope && CACHED_FILES.includes(relativePath);
+	const hasRange = request.headers.has('range');
+
+	if (isNavigate) {
+		event.respondWith((async () => {
+			try {
+				const response = await fetch(request);
+				return ENSURE_CROSSORIGIN_ISOLATION_HEADERS
+					? ensureCrossOriginIsolationHeaders(response) : response;
+			} catch (error) {
+				console.error('[NEXUS LAB PWA] Navigation failed; showing offline page:', error);
+				const cache = await caches.open(CACHE_NAME);
+				return (await cache.match(OFFLINE_URL)) || new Response(
+					'NEXUS LAB is offline. Reconnect to the Internet and reload this page.',
+					{ status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }
+				);
+			}
+		})());
+		return;
+	}
+
+	if (isLargeAsset || isPrecachedAsset) {
+		// Attach a lifetime promise synchronously, before any asynchronous fetch.
+		// The browser may deliver the response to Godot while this promise keeps
+		// the worker alive until Cache Storage has finished writing the full file.
+		let finishCacheWrite = () => {};
+		let cacheWriteFinished = Promise.resolve();
+		if (isLargeAsset) {
+			cacheWriteFinished = new Promise((resolve) => { finishCacheWrite = resolve; });
+			event.waitUntil(cacheWriteFinished);
+		}
+
+		event.respondWith((async () => {
+			let cache = null;
+			try {
+				cache = await caches.open(CACHE_NAME);
+			} catch (error) {
+				console.warn('[NEXUS LAB PWA] Cache Storage is unavailable; serving this asset directly:', relativePath, error);
+				if (isLargeAsset) finishCacheWrite();
+				let networkResponse = await fetch(request);
+				return ENSURE_CROSSORIGIN_ISOLATION_HEADERS
+					? ensureCrossOriginIsolationHeaders(networkResponse) : networkResponse;
+			}
+
+			if (!hasRange) {
+				try {
+					const cached = await cache.match(request);
+					if (cached) {
+						if (isLargeAsset) finishCacheWrite();
+						return ENSURE_CROSSORIGIN_ISOLATION_HEADERS
+							? ensureCrossOriginIsolationHeaders(cached) : cached;
+					}
+				} catch (error) {
+					console.warn('[NEXUS LAB PWA] Cache lookup failed; falling back to network:', relativePath, error);
+				}
+			}
+
+			let response = await fetch(request);
+			if (ENSURE_CROSSORIGIN_ISOLATION_HEADERS) {
+				response = ensureCrossOriginIsolationHeaders(response);
+			}
+
+			// Only complete HTTP 200 GET responses can become full-file cache
+			// entries. Never store 206/partial Range responses as index.wasm/pck.
+			if (response.status === 200 && response.type !== 'opaque' && !hasRange) {
+				try {
+					const write = cache.put(request, response.clone());
+					if (isLargeAsset) {
+						write.then(() => {
+							console.info('[NEXUS LAB PWA] Cached complete game asset:', relativePath);
+						}).catch((error) => {
+							console.error('[NEXUS LAB PWA] Failed to cache game asset:', relativePath, error);
+						}).finally(finishCacheWrite);
+					} else {
+						write.catch((error) => console.warn('[NEXUS LAB PWA] Could not refresh cached file:', relativePath, error));
+					}
+				} catch (error) {
+					console.error('[NEXUS LAB PWA] Cache write could not be started; continuing with the network response:', relativePath, error);
+					if (isLargeAsset) finishCacheWrite();
+				}
+			} else if (isLargeAsset) {
+				if (hasRange || response.status === 206) {
+					console.warn('[NEXUS LAB PWA] Range/partial response was not cached as a complete asset:', relativePath);
+				} else {
+					console.warn('[NEXUS LAB PWA] Non-200 response was not cached:', relativePath, response.status);
+				}
+				finishCacheWrite();
+			}
+			return response;
+		})().catch((error) => {
+			if (isLargeAsset) finishCacheWrite();
+			throw error;
+		}));
+		return;
 	}
 
 	if (ENSURE_CROSSORIGIN_ISOLATION_HEADERS) {
-		response = ensureCrossOriginIsolationHeaders(response);
+		event.respondWith(fetch(request).then(ensureCrossOriginIsolationHeaders));
 	}
-
-	if (isCacheable) {
-		// And update the cache
-		cache.put(event.request, response.clone());
-	}
-
-	return response;
-}
-
-self.addEventListener(
-	'fetch',
-	/**
-	 * Triggered on fetch
-	 * @param {FetchEvent} event
-	 */
-	(event) => {
-		const isNavigate = event.request.mode === 'navigate';
-		const url = event.request.url || '';
-		const referrer = event.request.referrer || '';
-		const base = referrer.slice(0, referrer.lastIndexOf('/') + 1);
-		const local = url.startsWith(base) ? url.replace(base, '') : '';
-		const isCacheable = FULL_CACHE.some((v) => v === local) || (base === referrer && base.endsWith(CACHED_FILES[0]));
-		if (isNavigate || isCacheable) {
-			event.respondWith((async () => {
-				// Try to use cache first
-				const cache = await caches.open(CACHE_NAME);
-				if (isNavigate) {
-					// Check if we have full cache during HTML page request.
-					/** @type {Response[]} */
-					const fullCache = await Promise.all(FULL_CACHE.map((name) => cache.match(name)));
-					const missing = fullCache.some((v) => v === undefined);
-					if (missing) {
-						try {
-							// Try network if some cached file is missing (so we can display offline page in case).
-							const response = await fetchAndCache(event, cache, isCacheable);
-							return response;
-						} catch (e) {
-							// And return the hopefully always cached offline page in case of network failure.
-							console.error('Network error: ', e); // eslint-disable-line no-console
-							return caches.match(OFFLINE_URL);
-						}
-					}
-				}
-				let cached = await cache.match(event.request);
-				if (cached != null) {
-					if (ENSURE_CROSSORIGIN_ISOLATION_HEADERS) {
-						cached = ensureCrossOriginIsolationHeaders(cached);
-					}
-					return cached;
-				}
-				// Try network if don't have it in cache.
-				const response = await fetchAndCache(event, cache, isCacheable);
-				return response;
-			})());
-		} else if (ENSURE_CROSSORIGIN_ISOLATION_HEADERS) {
-			event.respondWith((async () => {
-				let response = await fetch(event.request);
-				response = ensureCrossOriginIsolationHeaders(response);
-				return response;
-			})());
-		}
-	}
-);
+});
 
 self.addEventListener('message', (event) => {
 	// No cross origin

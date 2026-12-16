@@ -116,7 +116,122 @@ const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"e
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
-(function () {
+// NEXUS LAB PWA STARTUP V2
+// Install and activate the service worker before Godot requests index.wasm/index.pck.
+async function prepareNexusLabPwa() {
+	if (!GODOT_CONFIG.serviceWorker || !('serviceWorker' in navigator)) {
+		console.warn('[NEXUS LAB PWA] Service workers are unavailable; this visit cannot cache large game assets.');
+		return false;
+	}
+
+	if (navigator.storage && typeof navigator.storage.persist === 'function') {
+		try {
+			const persistent = await navigator.storage.persist();
+			console.info('[NEXUS LAB PWA] Persistent storage:', persistent ? 'granted' : 'not granted; browser eviction remains possible.');
+			if (navigator.storage.estimate) {
+				const estimate = await navigator.storage.estimate();
+				console.info('[NEXUS LAB PWA] Storage estimate (MiB):', {
+					usage: Math.round((estimate.usage || 0) / 1048576),
+					quota: Math.round((estimate.quota || 0) / 1048576),
+				});
+			}
+		} catch (error) {
+			console.warn('[NEXUS LAB PWA] Persistent storage request failed:', error);
+		}
+	}
+
+	try {
+		const registration = await navigator.serviceWorker.register(
+			GODOT_CONFIG.serviceWorker,
+			{ scope: './' }
+		);
+		try {
+			await registration.update();
+		} catch (error) {
+			console.warn('[NEXUS LAB PWA] Service worker update check did not complete:', error);
+		}
+
+		// Wait for a newly installing worker to activate. The worker calls
+		// skipWaiting() during install and clients.claim() during activation.
+		const installing = registration.installing || registration.waiting;
+		if (installing) {
+			await Promise.race([
+				new Promise((resolve) => {
+					const finish = () => {
+						if (installing.state === 'activated' || installing.state === 'redundant') {
+							installing.removeEventListener('statechange', finish);
+							resolve();
+						}
+					};
+					installing.addEventListener('statechange', finish);
+					finish();
+				}),
+				new Promise((resolve) => window.setTimeout(resolve, 20000)),
+			]);
+		}
+
+		await Promise.race([
+			navigator.serviceWorker.ready,
+			new Promise((resolve) => window.setTimeout(resolve, 20000)),
+		]);
+
+		let activeWorker = registration.active;
+		let controlled = Boolean(activeWorker && navigator.serviceWorker.controller === activeWorker);
+		if (!controlled) {
+			controlled = await new Promise((resolve) => {
+				let settled = false;
+				const finish = () => {
+					if (settled) return;
+					settled = true;
+					window.clearTimeout(timer);
+					navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+					resolve(Boolean(activeWorker && navigator.serviceWorker.controller === activeWorker));
+				};
+				const onControllerChange = () => {
+					activeWorker = registration.active;
+					if (activeWorker && navigator.serviceWorker.controller === activeWorker) finish();
+				};
+				const timer = window.setTimeout(finish, 12000);
+				navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
+				onControllerChange();
+			});
+		}
+
+		if (controlled) {
+			try { sessionStorage.removeItem('nexus-lab-pwa-control-reload-v2'); } catch (error) { /* Storage may be restricted. */ }
+			console.info('[NEXUS LAB PWA] Service worker is active and controls this page before Godot asset downloads.');
+			return true;
+		}
+
+		// One guarded reload gives a newly activated worker another chance to
+		// become the controller. Never reload repeatedly if storage is blocked.
+		try {
+			const reloadKey = 'nexus-lab-pwa-control-reload-v2';
+			if (sessionStorage.getItem(reloadKey) !== '1') {
+				sessionStorage.setItem(reloadKey, '1');
+				if (sessionStorage.getItem(reloadKey) === '1') {
+					console.warn('[NEXUS LAB PWA] Worker is active but has not claimed this page; reloading once before game downloads.');
+					window.location.reload();
+					return await new Promise(() => {});
+				}
+			}
+		} catch (error) {
+			console.warn('[NEXUS LAB PWA] Session storage unavailable; skipping automatic reload to avoid a loop.');
+		}
+
+		console.warn('[NEXUS LAB PWA] Worker did not take control. Continuing online; large assets may not be cached this visit.');
+		return false;
+	} catch (error) {
+		console.error('[NEXUS LAB PWA] Registration/activation failed; continuing online:', error);
+		return false;
+	}
+}
+
+prepareNexusLabPwa().then((cacheControlled) => {
+	if (!cacheControlled) {
+		console.warn('[NEXUS LAB PWA] Cache control is not confirmed for this visit.');
+	}
+	(function () {
 	const statusOverlay = document.getElementById('status');
 	const statusProgress = document.getElementById('status-progress');
 	const statusNotice = document.getElementById('status-notice');
@@ -215,6 +330,7 @@ const engine = new Engine(GODOT_CONFIG);
 		}, displayFailureNotice);
 	}
 }());
+});
 		</script>
 	</body>
 </html>
