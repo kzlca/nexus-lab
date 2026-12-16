@@ -1,221 +1,327 @@
 <!DOCTYPE html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>NEXUS LAB</title>
-		<style>
-html, body, #canvas {
-	margin: 0;
-	padding: 0;
-	border: 0;
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080c14">
+<meta name="description" content="Enter NEXUS LAB, a shared 3D digital workspace. Explore the environment and connect through your browser.">
+<meta property="og:title" content="NEXUS LAB">
+<meta property="og:description" content="A shared digital workspace. Your space, your people, your world.">
+<meta property="og:type" content="website">
+<link rel="icon" href="./play/index.icon.png">
+<title>NEXUS LAB — Enter the workspace</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #080c14;
+  --panel: rgba(18, 27, 43, .76);
+  --text: #f3f6fb;
+  --muted: #9aa9bd;
+  --accent: #73d5ff;
+  --line: rgba(165, 190, 220, .16);
 }
-
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 body {
-	color: white;
-	background-color: black;
-	overflow: hidden;
-	touch-action: none;
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 75% 20%, rgba(32, 113, 160, .22), transparent 38%),
+    radial-gradient(ellipse at 15% 75%, rgba(45, 70, 120, .15), transparent 35%),
+    var(--bg);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
-
-#canvas {
-	display: block;
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .18;
+  background-image:
+    linear-gradient(rgba(150,190,220,.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(150,190,220,.08) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(to bottom, black, transparent 90%);
 }
-
-#canvas:focus {
-	outline: none;
+a { color: inherit; }
+header, main, footer { position: relative; z-index: 1; }
+header {
+  max-width: 1160px;
+  margin: auto;
+  padding: 28px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
 }
-
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 850;
+  letter-spacing: .19em;
 }
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
+.brand img {
+  width: 35px;
+  height: 35px;
+  object-fit: contain;
 }
-
-#status {
-	background-color: #242424;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	visibility: hidden;
+.brand small {
+  display: block;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: .28em;
+  font-weight: 600;
+  margin-top: 3px;
 }
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
+.nav-note {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: .17em;
 }
-
-#status-splash.show-image--false {
-	display: none;
+.hero {
+  max-width: 1160px;
+  min-height: 650px;
+  margin: auto;
+  padding: 90px 28px 85px;
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  align-items: center;
+  gap: 48px;
 }
-
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 13px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  color: #b7c8da;
+  font-size: 10px;
+  letter-spacing: .19em;
 }
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
+.dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 14px var(--accent);
 }
-
-#status-progress, #status-notice {
-	display: none;
+h1 {
+  margin: 27px 0 20px;
+  max-width: 690px;
+  font-size: clamp(48px, 6.7vw, 82px);
+  line-height: .99;
+  letter-spacing: -.065em;
+  font-weight: 780;
 }
-
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
+h1 span {
+  display: block;
+  color: var(--accent);
 }
-
-#status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
+.intro {
+  max-width: 540px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.85;
 }
-		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-<link rel="manifest" href="index.manifest.json">
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  margin-top: 34px;
+}
+.play {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  padding: 17px 24px;
+  border-radius: 8px;
+  color: #06121b;
+  background: linear-gradient(110deg, #9ce8ff, #58bce9);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .16em;
+  text-decoration: none;
+  box-shadow: 0 10px 38px rgba(55, 170, 220, .2);
+  transition: transform .2s, box-shadow .2s;
+}
+.play:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 15px 44px rgba(55, 170, 220, .32);
+}
+.play svg { width: 18px; height: 18px; }
+.subnote { color: #8293a9; font-size: 11px; }
+.visual {
+  min-height: 390px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  perspective: 900px;
+}
+.orbit {
+  position: absolute;
+  width: min(390px, 80vw);
+  aspect-ratio: 1;
+  border: 1px solid rgba(115, 213, 255, .18);
+  border-radius: 50%;
+  transform: rotateX(68deg) rotateZ(-20deg);
+  box-shadow: 0 0 70px rgba(50, 165, 220, .09), inset 0 0 55px rgba(50, 165, 220, .08);
+}
+.orbit::before, .orbit::after {
+  content: "";
+  position: absolute;
+  border: 1px solid rgba(115, 213, 255, .2);
+  border-radius: 50%;
+  inset: 12%;
+}
+.orbit::after { inset: 27%; }
+.core {
+  width: 215px;
+  height: 215px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(145, 220, 255, .38);
+  border-radius: 30px;
+  background: linear-gradient(145deg, rgba(34, 79, 111, .55), rgba(11, 20, 35, .9));
+  box-shadow: 0 35px 100px rgba(0,0,0,.4), 0 0 65px rgba(65,180,230,.16), inset 0 1px rgba(255,255,255,.16);
+  transform: rotateY(-12deg) rotateX(7deg);
+  backdrop-filter: blur(15px);
+}
+.core img {
+  width: 115px;
+  height: 115px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 28px rgba(115,213,255,.45));
+}
+.float-label {
+  position: absolute;
+  padding: 11px 15px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(12, 20, 33, .85);
+  color: #c4d5e7;
+  font-size: 10px;
+  letter-spacing: .13em;
+  backdrop-filter: blur(12px);
+}
+.label-one { top: 16%; right: 0; }
+.label-two { bottom: 17%; left: 0; }
+.features {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 25px 28px 85px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+.feature {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 23px;
+  background: var(--panel);
+}
+.feature b {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 13px;
+  letter-spacing: .04em;
+}
+.feature p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.75;
+}
+footer {
+  max-width: 1160px;
+  margin: auto;
+  padding: 22px 28px 35px;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid var(--line);
+  color: #75869c;
+  font-size: 10px;
+  letter-spacing: .08em;
+}
+@media (max-width: 760px) {
+  header { padding: 20px; }
+  .nav-note { display: none; }
+  .hero {
+    min-height: auto;
+    padding: 70px 23px 50px;
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  h1 { font-size: clamp(48px, 13vw, 70px); }
+  .visual { min-height: 310px; }
+  .core { width: 175px; height: 175px; }
+  .core img { width: 95px; height: 95px; }
+  .features { grid-template-columns: 1fr; padding: 15px 23px 55px; }
+  footer { padding: 20px 23px 30px; flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="./">
+    <img src="./play/index.icon.png" alt="">
+    <span>NEXUS LAB<small>SHARED DIGITAL SPACE</small></span>
+  </a>
+  <div class="nav-note">EXPLORE · CONNECT · EXPERIENCE</div>
+</header>
 
-	</head>
-	<body>
-		<canvas id="canvas">
-			Your browser does not support the canvas tag.
-		</canvas>
+<main>
+<section class="hero">
+  <div>
+    <div class="eyebrow"><span class="dot"></span> A BROWSER-BASED 3D WORKSPACE</div>
+    <h1>Step into a space <span>without limits.</span></h1>
+    <p class="intro">
+      NEXUS LAB is a shared digital environment built to bring people
+      and screens together. Enter the workspace directly from your
+      browser and explore a different way to connect.
+    </p>
+    <div class="actions">
+      <a class="play" href="./play/">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M8 5.8v12.4L19 12 8 5.8Z" fill="currentColor"/>
+        </svg>
+        PLAY NOW
+      </a>
+      <span class="subnote">No game installation required</span>
+    </div>
+  </div>
 
-		<noscript>
-			Your browser does not support JavaScript.
-		</noscript>
+  <div class="visual" aria-hidden="true">
+    <div class="orbit"></div>
+    <div class="core"><img src="./play/index.icon.png" alt=""></div>
+    <div class="float-label label-one">ONE SHARED SPACE</div>
+    <div class="float-label label-two">BUILT FOR CONNECTION</div>
+  </div>
+</section>
 
-		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
-		</div>
+<section class="features">
+  <article class="feature">
+    <b>Enter from your browser</b>
+    <p>Launch the 3D environment without installing a native game application.</p>
+  </article>
+  <article class="feature">
+    <b>Explore a shared workspace</b>
+    <p>Move through the NEXUS LAB environment and discover the space around you.</p>
+  </article>
+  <article class="feature">
+    <b>Connect on your network</b>
+    <p>Multiplayer sessions can be hosted locally, with guests joining through their browsers.</p>
+  </article>
+</section>
+</main>
 
-		<script src="index.js"></script>
-		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":75981668,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
-const GODOT_THREADS_ENABLED = false;
-const engine = new Engine(GODOT_CONFIG);
-
-(function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
-
-	let initializing = true;
-	let statusMode = '';
-
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
-	}
-
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
-	}
-
-	function displayFailureNotice(err) {
-		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
-		}
-		setStatusMode('notice');
-		initializing = false;
-	}
-
-	const missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
-	});
-
-	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
-		}
-	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
-	}
-}());
-		</script>
-	</body>
+<footer>
+  <span>© 2026 NEXUS LAB</span>
+  <span>A SHARED DIGITAL WORKSPACE</span>
+</footer>
+</body>
 </html>
-
