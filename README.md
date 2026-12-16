@@ -4,6 +4,15 @@
 
 NEXUS LAB is a 3D digital workspace that runs in a modern web browser. Players do not need to install the Godot editor or a native game build.
 
+<div align="center">
+  <img
+    src="Assets/nexus-lab-screenshot1.png"
+    alt="Nexus-lab — screenshot 1"
+    width="100%"
+  >
+  <br>
+</div>
+
 ## Open NEXUS LAB
 
 - **[Visit the NEXUS LAB introduction page](https://kzlca.github.io/nexus-lab/)**
