@@ -17,19 +17,41 @@ Step into an immersive digital environment where people and ideas come together.
   <br>
 </div>
 
-## Open NEXUS LAB
+## Choose what you want to do
 
 <div align="center">
 
-<a href="https://kzlca.github.io/nexus-lab/play/"><img src="https://img.shields.io/badge/PLAY_NOW-ENTER_THE_WORKSPACE-58BCE9?style=for-the-badge&logo=googlechrome&logoColor=06121b" alt="Play NEXUS LAB in your browser" width="330"></a>
-&nbsp;&nbsp;
-<a href="https://kzlca.github.io/nexus-lab/"><img src="https://img.shields.io/badge/PROJECT_OVERVIEW-VISIT_WEBSITE-26394D?style=for-the-badge" alt="Visit the NEXUS LAB project website" width="285"></a>
-&nbsp;&nbsp;
-<a href="https://github.com/kzlca/nexus-lab-host"><img src="https://img.shields.io/badge/HOST_A_ROOM-GET_THE_HOST_APP-2E8B57?style=for-the-badge&logo=github&logoColor=white" alt="Get the NEXUS LAB Host App" width="285"></a>
+**START HERE · READY TO ENTER?**
+
+<a href="https://kzlca.github.io/nexus-lab/play/"><img src="https://img.shields.io/badge/CLICK_HERE_TO_PLAY-ENTER_THE_3D_WORKSPACE-58BCE9?style=for-the-badge&logo=googlechrome&logoColor=06121b" alt="CLICK HERE TO PLAY NEXUS LAB — open the 3D workspace in your browser" width="520"></a>
+
+**Press the large Play button to launch NEXUS LAB in your browser.**
 
 </div>
 
-Choose **PLAY NOW** to launch the live 3D workspace directly in your browser, or visit the project website for an introduction.
+---
+
+<div align="center">
+
+**EXPLORE THE PROJECT**
+
+<a href="https://kzlca.github.io/nexus-lab/"><img src="https://img.shields.io/badge/OPEN_THE_WEBSITE-EXPLORE_NEXUS_LAB-26394D?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open the NEXUS LAB project website" width="470"></a>
+
+Discover the project introduction, presentation, and latest information.
+
+</div>
+
+---
+
+<div align="center">
+
+**HOST A PRIVATE ROOM**
+
+<a href="https://github.com/kzlca/nexus-lab-host"><img src="https://img.shields.io/badge/GET_THE_HOST_APP-SET_UP_YOUR_OWN_ROOM-2E8B57?style=for-the-badge&logo=github&logoColor=white" alt="Get the NEXUS LAB Host App to host a private room" width="470"></a>
+
+Download the separate Host App to create a private LAN room. Other participants join through their browsers.
+
+</div>
 
 ### First launch and browser caching
 
