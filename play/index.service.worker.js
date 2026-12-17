@@ -86,6 +86,7 @@ self.addEventListener('fetch', (event) => {
 	const relativePath = inScope ? requestUrl.pathname.slice(scopeUrl.pathname.length) : '';
 	const isNavigate = request.mode === 'navigate';
 	const isLargeAsset = inScope && CACHEABLE_FILES.includes(relativePath);
+	const isVersionedOfflineAsset = isLargeAsset && requestUrl.searchParams.get('nexus-version') === self.NEXUS_LAB_BUILD_ID;
 	const isBuildConfig = inScope && relativePath === 'nexus-build.js';
 	const isPrecachedAsset = inScope && CACHED_FILES.includes(relativePath);
 	const hasRange = request.headers.has('range');
@@ -144,38 +145,38 @@ self.addEventListener('fetch', (event) => {
 		return;
 	}
 
-	// NEXUS_LAB_VERSIONED_OFFLINE_ASSETS_V1
-	// Large assets are fetched under a build-specific URL. They are only copied into
-	// Cache Storage by the page after the user explicitly chooses Install for offline play.
-	if (isLargeAsset) {
+	// NEXUS_LAB_OFFLINE_ASSET_ROUTING_V1_2
+	// Unversioned WASM/PCK requests are deliberately not intercepted: the browser
+	// handles their network streams directly. Only a page that verified the current
+	// offline installation adds nexus-version, which allows a cache-only response.
+	if (isLargeAsset && !isVersionedOfflineAsset) {
+		console.info('[NEXUS LAB PWA] Passing first-load game asset directly to the browser:', relativePath);
+		return;
+	}
+
+	if (isVersionedOfflineAsset) {
 		event.respondWith((async () => {
-			const versionedUrl = new URL(request.url);
-			versionedUrl.searchParams.set('nexus-version', self.NEXUS_LAB_BUILD_ID);
-			const versionedRequest = new Request(versionedUrl.href, request);
-			if (!hasRange) {
-				try {
-					const assetCache = await caches.open(ASSET_CACHE_NAME);
-					const savedAsset = await assetCache.match(versionedRequest);
-					if (savedAsset) {
-						console.info('[NEXUS LAB PWA] Serving saved offline game asset:', relativePath);
-						return ENSURE_CROSSORIGIN_ISOLATION_HEADERS
-							? ensureCrossOriginIsolationHeaders(savedAsset) : savedAsset;
-					}
-				} catch (error) {
-					console.warn('[NEXUS LAB PWA] Offline asset lookup failed; trying the versioned network URL:', relativePath, error);
-				}
+			if (hasRange) {
+				return new Response('Range requests are not supported for saved NEXUS LAB assets.', {
+					status: 416,
+					headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+				});
 			}
 			try {
-				const response = await fetch(versionedRequest);
-				return ENSURE_CROSSORIGIN_ISOLATION_HEADERS
-					? ensureCrossOriginIsolationHeaders(response) : response;
+				const assetCache = await caches.open(ASSET_CACHE_NAME);
+				const savedAsset = await assetCache.match(request);
+				if (savedAsset) {
+					console.info('[NEXUS LAB PWA] Serving saved offline game asset:', relativePath);
+					return ENSURE_CROSSORIGIN_ISOLATION_HEADERS
+						? ensureCrossOriginIsolationHeaders(savedAsset) : savedAsset;
+				}
 			} catch (error) {
-				console.error('[NEXUS LAB PWA] Game asset is not saved for this version and the network is unavailable:', relativePath, error);
-				return new Response(
-					`NEXUS LAB offline copy is not installed for version ${self.NEXUS_LAB_BUILD_ID}. Reconnect and use Install for offline play.`,
-					{ status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }
-				);
+				console.error('[NEXUS LAB PWA] Saved offline asset lookup failed:', relativePath, error);
 			}
+			return new Response(
+				`NEXUS LAB offline asset ${relativePath} is missing for version ${self.NEXUS_LAB_BUILD_ID}. Reconnect and install this version again.`,
+				{ status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }
+			);
 		})());
 		return;
 	}

@@ -314,16 +314,24 @@ function getNexusLabWorkerBuildId(worker) {
 			for (let index = 0; index < ASSET_FILES.length; index += 1) {
 				const file = ASSET_FILES[index];
 				setStatus(`Saving game file ${index + 1} of ${ASSET_FILES.length}: ${file}. Keep this tab open.`);
-				const url = assetUrls[index];
-				// force-cache reuses the successful first-load HTTP response when still available.
-				// If the browser no longer has it, Fetch downloads the same versioned URL once.
-				const response = await fetch(url, { cache: 'force-cache', credentials: 'same-origin' });
+				const cacheUrl = assetUrls[index];
+				const networkUrl = new URL(file, location.href).href;
+				// Fetch the ordinary, unversioned URL so the Service Worker leaves the
+				// large network stream entirely to Firefox/Chrome. Store it under the
+				// versioned Cache Storage key for later offline launches.
+				window.__NEXUS_LAB_BYPASS_OFFLINE_ASSET_ROUTE__ = true;
+				let response;
+				try {
+					response = await fetch(networkUrl, { cache: 'force-cache', credentials: 'same-origin' });
+				} finally {
+					window.__NEXUS_LAB_BYPASS_OFFLINE_ASSET_ROUTE__ = false;
+				}
 				if (response.status !== 200 || response.type === 'opaque') {
 					throw new Error(`Could not save a complete ${file}: HTTP ${response.status}. Check the connection and try again.`);
 				}
-				// Page-context Cache.put consumes the response body; no concurrent SW cache clone.
-				await cache.put(url, response);
-				const stored = await cache.match(url);
+				// Cache Storage receives the completed page-context response. The key is version-specific.
+				await cache.put(cacheUrl, response);
+				const stored = await cache.match(cacheUrl);
 				if (!stored || !stored.ok) {
 					throw new Error(`The browser did not verify the saved copy of ${file}.`);
 				}
@@ -387,6 +395,74 @@ function getNexusLabWorkerBuildId(worker) {
 	dismissButton.addEventListener('click', () => { panel.hidden = true; });
 	window.addEventListener('nexus-lab-game-ready', showPanel, { once: true });
 })();
+
+// NEXUS_LAB_OFFLINE_ASSET_ROUTING_V1_2
+// Only route game requests through Cache Storage when this browser has a complete
+// verified installation for the current build. Uninstalled first-load requests
+// remain native browser requests and are never streamed through the Service Worker.
+async function enableNexusLabOfflineAssetRouting() {
+	try {
+		if (!('caches' in window) || !('fetch' in window) || typeof self.NEXUS_LAB_BUILD_ID !== 'string') return false;
+		const buildId = self.NEXUS_LAB_BUILD_ID;
+		const cacheName = 'NEXUS LAB-game-assets-' + buildId;
+		const cache = await caches.open(cacheName);
+		const markerUrl = new URL('__nexus_lab_offline_install__.json', location.href).href;
+		const marker = await cache.match(markerUrl);
+		if (!marker) return false;
+		const assetFiles = ['index.wasm', 'index.pck'];
+		const assetUrls = assetFiles.map((file) => {
+			const url = new URL(file, location.href);
+			url.searchParams.set('nexus-version', buildId);
+			return url.href;
+		});
+		const saved = await Promise.all(assetUrls.map((url) => cache.match(url)));
+		if (!saved.every((response) => response && response.ok)) {
+			console.warn('[NEXUS LAB PWA] Offline marker exists but one or more game assets are missing; using the normal network path.');
+			return false;
+		}
+
+		if (window.__NEXUS_LAB_OFFLINE_ASSET_ROUTING_ACTIVE__) return true;
+		const scopeUrl = new URL('./', location.href);
+		const assetSet = new Set(assetFiles);
+		const routeUrl = (value) => {
+			let raw;
+			try {
+				raw = value instanceof Request ? value.url : (value instanceof URL ? value.href : String(value));
+				const url = new URL(raw, location.href);
+				if (url.origin !== scopeUrl.origin || !url.pathname.startsWith(scopeUrl.pathname)) return null;
+				const relative = url.pathname.slice(scopeUrl.pathname.length);
+				if (!assetSet.has(relative) || url.searchParams.has('nexus-version')) return null;
+				url.searchParams.set('nexus-version', buildId);
+				return url.href;
+			} catch (error) {
+				return null;
+			}
+		};
+
+		const originalFetch = window.fetch;
+		window.fetch = function (input, init) {
+			if (window.__NEXUS_LAB_BYPASS_OFFLINE_ASSET_ROUTE__) return originalFetch.call(this, input, init);
+			const routed = routeUrl(input);
+			if (!routed) return originalFetch.call(this, input, init);
+			if (input instanceof Request) return originalFetch.call(this, new Request(routed, input), init);
+			return originalFetch.call(this, routed, init);
+		};
+
+		const originalXhrOpen = XMLHttpRequest.prototype.open;
+		XMLHttpRequest.prototype.open = function (method, url, ...rest) {
+			if (window.__NEXUS_LAB_BYPASS_OFFLINE_ASSET_ROUTE__) return originalXhrOpen.call(this, method, url, ...rest);
+			const routed = routeUrl(url);
+			return originalXhrOpen.call(this, method, routed || url, ...rest);
+		};
+
+		window.__NEXUS_LAB_OFFLINE_ASSET_ROUTING_ACTIVE__ = true;
+		console.info('[NEXUS LAB PWA] Verified offline game assets found for build:', buildId, '- WASM/PCK requests will use the saved copy.');
+		return true;
+	} catch (error) {
+		console.warn('[NEXUS LAB PWA] Could not enable offline asset routing; using the normal browser network path:', error);
+		return false;
+	}
+}
 
 // NEXUS LAB PWA STARTUP V2
 // Install and activate the service worker before Godot requests index.wasm/index.pck.
@@ -479,6 +555,7 @@ async function prepareNexusLabPwa() {
 			try { sessionStorage.removeItem(`nexus-lab-pwa-build-sync-${workerBuildId}`); } catch (error) { /* Storage may be restricted. */ }
 			console.info('[NEXUS LAB PWA] Service Worker and page build versions match:', workerBuildId);
 			console.info('[NEXUS LAB PWA] Service worker is active and controls this page before Godot asset downloads.');
+			await enableNexusLabOfflineAssetRouting();
 			return true;
 		}
 
