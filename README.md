@@ -1,8 +1,12 @@
+<div align="center">
+
 # NEXUS LAB
 
-**A shared, browser-based 3D workspace.**
+### A shared 3D workspace for exploring, creating, and connecting.
 
-NEXUS LAB is a 3D digital workspace that runs in a modern web browser. Players do not need to install the Godot editor or a native game build.
+Step into an immersive digital environment where people and ideas come together. Explore the space, connect with others, and experience NEXUS LAB directly in your browser.
+
+</div>
 
 <div align="center">
   <img
@@ -29,9 +33,9 @@ Choose **PLAY NOW** to launch the live 3D workspace directly in your browser, or
 
 ### First launch and browser caching
 
-The current Web export is approximately **112 MB**. On the first visit, your browser downloads the game assets before the environment can start. Let the game finish loading.
+The compressed Web build is now approximately **60–70 MB**. On your first visit, your browser downloads the game assets before the workspace can open. Keep the page open until loading is complete.
 
-The Web build includes a Progressive Web App service worker. After it has installed and the game assets have been loaded, the browser can reuse locally cached files on later visits instead of downloading the whole game again. Cached files may still be removed by browser storage management, private-browsing sessions, or manual site-data clearing. A new game release can also update the cached files.
+NEXUS LAB uses a Progressive Web App service worker to help make future visits faster. Once the service worker is installed and the assets have loaded, supported browsers can reuse locally cached files instead of downloading the entire game again. Cached files may still be removed by browser storage management, private-browsing sessions, or manual site-data clearing. A new game release may also refresh the cached version.
 
 For the best experience, use an up-to-date desktop browser with WebAssembly and WebGL 2 enabled.
 
