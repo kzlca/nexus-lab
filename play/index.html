@@ -202,6 +202,94 @@ function getNexusLabWorkerBuildId(worker) {
 
 
 // NEXUS_LAB_OFFLINE_INSTALL_LOGIC_V1
+// NEXUS_LAB_FIRST_LOAD_ASSET_CAPTURE_V1_3
+// Capture the actual WASM/PCK responses while Godot downloads them the first time.
+// This runs in the page context (not in the Service Worker) so Firefox's native
+// first-load network stream is preserved. The cloned response is stored under the
+// version-specific Cache Storage key; the Install button never fetches these files.
+function installNexusLabFirstLoadAssetCapture() {
+    if (window.__NEXUS_LAB_FIRST_LOAD_CAPTURE_INSTALLED__) return;
+    if (typeof window.fetch !== 'function' || !('caches' in window)) {
+        console.warn('[NEXUS LAB PWA] First-load asset capture is unavailable in this browser.');
+        return;
+    }
+
+    const buildId = self.NEXUS_LAB_BUILD_ID;
+    const cacheName = 'NEXUS LAB-game-assets-' + buildId;
+    const assetFiles = new Set(['index.wasm', 'index.pck']);
+    const scopeUrl = new URL('./', location.href);
+    const captureTasks = window.__NEXUS_LAB_FIRST_LOAD_CAPTURE_TASKS__ || Object.create(null);
+    window.__NEXUS_LAB_FIRST_LOAD_CAPTURE_TASKS__ = captureTasks;
+    const originalFetch = window.fetch;
+
+    function getCaptureTarget(input, init) {
+        try {
+            const method = String((init && init.method) || (input instanceof Request ? input.method : 'GET')).toUpperCase();
+            if (method !== 'GET') return null;
+            const rawUrl = input instanceof Request ? input.url : (input instanceof URL ? input.href : String(input));
+            const url = new URL(rawUrl, location.href);
+            if (url.origin !== scopeUrl.origin || !url.pathname.startsWith(scopeUrl.pathname)) return null;
+            if (url.searchParams.has('nexus-version')) return null;
+            const relativePath = url.pathname.slice(scopeUrl.pathname.length);
+            if (!assetFiles.has(relativePath)) return null;
+            url.search = '';
+            url.hash = '';
+            url.searchParams.set('nexus-version', buildId);
+            return { file: relativePath, cacheUrl: url.href };
+        } catch (error) {
+            return null;
+        }
+    }
+
+    window.fetch = function (input, init) {
+        const target = getCaptureTarget(input, init);
+        const networkPromise = originalFetch.call(this, input, init);
+        if (!target) return networkPromise;
+
+        return Promise.resolve(networkPromise).then((response) => {
+            if (!response || response.status !== 200 || !response.ok || response.type === 'opaque') {
+                console.warn('[NEXUS LAB PWA] First-load asset was not eligible for offline capture:', target.file,
+                    response ? response.status : 'no response');
+                return response;
+            }
+            if (captureTasks[target.file]) return response;
+
+            // Clone immediately, before returning the original response to Godot.
+            // Cache Storage consumes only the clone; Godot keeps its original stream.
+            const captureTask = (async () => {
+                const cloned = response.clone();
+                const headers = new Headers(cloned.headers);
+                // Fetch exposes decoded bytes. Remove transport/compression metadata so
+                // the saved response remains valid when served without HTTP compression.
+                ['content-encoding', 'content-length', 'transfer-encoding', 'content-range', 'vary']
+                    .forEach((header) => headers.delete(header));
+                const savedResponse = new Response(cloned.body, {
+                    status: 200,
+                    statusText: cloned.statusText || 'OK',
+                    headers,
+                });
+                const cache = await caches.open(cacheName);
+                await cache.put(target.cacheUrl, savedResponse);
+                const verified = await cache.match(target.cacheUrl);
+                if (!verified || !verified.ok) {
+                    throw new Error('Cache Storage did not verify the saved response.');
+                }
+                console.info('[NEXUS LAB PWA] Captured first-load game asset without another download:', target.file);
+            })();
+
+            captureTasks[target.file] = captureTask;
+            captureTask.catch((error) => {
+                if (captureTasks[target.file] === captureTask) delete captureTasks[target.file];
+                console.error('[NEXUS LAB PWA] Could not capture first-load asset:', target.file, error);
+            });
+            return response;
+        });
+    };
+
+    window.__NEXUS_LAB_FIRST_LOAD_CAPTURE_INSTALLED__ = true;
+    console.info('[NEXUS LAB PWA] First-load WASM/PCK capture is ready.');
+}
+
 (() => {
 	const BUILD_ID = self.NEXUS_LAB_BUILD_ID;
 	const ASSET_CACHE_PREFIX = 'NEXUS LAB-game-assets-';
@@ -253,13 +341,12 @@ function getNexusLabWorkerBuildId(worker) {
 			saveButton.textContent = 'Refresh offline copy';
 		} else {
 			document.getElementById('nexus-offline-install-title').textContent = 'Keep NEXUS LAB on this device';
-			setStatus('Save the game files once for offline play. This copy belongs to this browser.');
+			setStatus('Install saves the game files already downloaded during this visit. It will not download them again. This copy belongs to this browser.');
 			saveButton.textContent = 'Install for offline play';
 		}
 	}
 
 	async function saveOfflineCopy() {
-		const expectedBytes = Object.values(GODOT_CONFIG.fileSizes || {}).reduce((sum, value) => sum + Number(value || 0), 0);
 		let persistencePromise = Promise.resolve(false);
 		if (navigator.storage && typeof navigator.storage.persist === 'function') {
 			try {
@@ -297,53 +384,30 @@ function getNexusLabWorkerBuildId(worker) {
 			throw new Error('This browser does not support the storage features required for offline play.');
 		}
 
-		if (navigator.storage && typeof navigator.storage.estimate === 'function') {
-			const estimate = await navigator.storage.estimate();
-			if (Number.isFinite(estimate.quota) && Number.isFinite(estimate.usage) && expectedBytes > 0) {
-				const available = estimate.quota - estimate.usage;
-				const recommended = Math.ceil(expectedBytes * 1.15);
-				if (available < recommended) {
-					throw new Error(`Not enough browser storage. NEXUS LAB needs about ${Math.ceil(recommended / 1048576)} MiB; this browser reports about ${Math.max(0, Math.floor(available / 1048576))} MiB available.`);
-				}
-			}
-		}
+        const cache = await caches.open(ASSET_CACHE_NAME);
+        const assetUrls = ASSET_FILES.map(versionedAssetUrl);
+        const captureTasks = window.__NEXUS_LAB_FIRST_LOAD_CAPTURE_TASKS__ || Object.create(null);
 
-		const cache = await caches.open(ASSET_CACHE_NAME);
-		const assetUrls = ASSET_FILES.map(versionedAssetUrl);
-		try {
-			for (let index = 0; index < ASSET_FILES.length; index += 1) {
-				const file = ASSET_FILES[index];
-				setStatus(`Saving game file ${index + 1} of ${ASSET_FILES.length}: ${file}. Keep this tab open.`);
-				const cacheUrl = assetUrls[index];
-				const networkUrl = new URL(file, location.href).href;
-				// Fetch the ordinary, unversioned URL so the Service Worker leaves the
-				// large network stream entirely to Firefox/Chrome. Store it under the
-				// versioned Cache Storage key for later offline launches.
-				window.__NEXUS_LAB_BYPASS_OFFLINE_ASSET_ROUTE__ = true;
-				let response;
-				try {
-					response = await fetch(networkUrl, { cache: 'force-cache', credentials: 'same-origin' });
-				} finally {
-					window.__NEXUS_LAB_BYPASS_OFFLINE_ASSET_ROUTE__ = false;
-				}
-				if (response.status !== 200 || response.type === 'opaque') {
-					throw new Error(`Could not save a complete ${file}: HTTP ${response.status}. Check the connection and try again.`);
-				}
-				// Cache Storage receives the completed page-context response. The key is version-specific.
-				await cache.put(cacheUrl, response);
-				const stored = await cache.match(cacheUrl);
-				if (!stored || !stored.ok) {
-					throw new Error(`The browser did not verify the saved copy of ${file}.`);
-				}
-			}
-		} catch (error) {
-			// Keep an older verified installation intact; remove incomplete first-time writes.
-			if (!(await cache.match(MARKER_URL))) {
-				await Promise.all(assetUrls.map((url) => cache.delete(url)));
-			}
-			throw error;
-		}
+        // The game has already downloaded these exact files. Wait for the page-context
+        // capture to finish and verify its versioned entries; do not fetch them again.
+        for (let index = 0; index < ASSET_FILES.length; index += 1) {
+            const file = ASSET_FILES[index];
+            const cacheUrl = assetUrls[index];
+            setStatus(`Verifying the already-downloaded game file ${index + 1} of ${ASSET_FILES.length}: ${file}.`);
 
+            let stored = await cache.match(cacheUrl);
+            if (!stored || !stored.ok) {
+                const captureTask = captureTasks[file];
+                if (!captureTask) {
+                    throw new Error(`The first-load download of ${file} was not captured. Reload NEXUS LAB while online, let the game finish loading, then install again. No additional download was started.`);
+                }
+                await captureTask;
+                stored = await cache.match(cacheUrl);
+            }
+            if (!stored || !stored.ok) {
+                throw new Error(`The already-downloaded copy of ${file} could not be verified in browser storage. Reload online and try again.`);
+            }
+        }
 		const metadata = {
 			app: 'NEXUS LAB',
 			version: BUILD_ID,
@@ -467,6 +531,7 @@ async function enableNexusLabOfflineAssetRouting() {
 // NEXUS LAB PWA STARTUP V2
 // Install and activate the service worker before Godot requests index.wasm/index.pck.
 async function prepareNexusLabPwa() {
+	installNexusLabFirstLoadAssetCapture();
 	if (!GODOT_CONFIG.serviceWorker || !('serviceWorker' in navigator)) {
 		console.warn('[NEXUS LAB PWA] Service workers are unavailable; this visit cannot cache large game assets.');
 		return false;
