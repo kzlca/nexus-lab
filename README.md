@@ -15,10 +15,17 @@ NEXUS LAB is a 3D digital workspace that runs in a modern web browser. Players d
 
 ## Open NEXUS LAB
 
-- **[Visit the NEXUS LAB introduction page](https://kzlca.github.io/nexus-lab/)**
-- **[Play NEXUS LAB in your browser](https://kzlca.github.io/nexus-lab/play/)**
+<div align="center">
 
-Choose **PLAY NOW** on the introduction page to launch the game.
+<a href="https://kzlca.github.io/nexus-lab/play/"><img src="https://img.shields.io/badge/PLAY_NOW-ENTER_THE_WORKSPACE-58BCE9?style=for-the-badge&logo=googlechrome&logoColor=06121b" alt="Play NEXUS LAB in your browser" width="330"></a>
+&nbsp;&nbsp;
+<a href="https://kzlca.github.io/nexus-lab/"><img src="https://img.shields.io/badge/PROJECT_OVERVIEW-VISIT_WEBSITE-26394D?style=for-the-badge" alt="Visit the NEXUS LAB project website" width="285"></a>
+&nbsp;&nbsp;
+<a href="https://github.com/kzlca/nexus-lab-host"><img src="https://img.shields.io/badge/HOST_A_ROOM-GET_THE_HOST_APP-2E8B57?style=for-the-badge&logo=github&logoColor=white" alt="Get the NEXUS LAB Host App" width="285"></a>
+
+</div>
+
+Choose **PLAY NOW** to launch the live 3D workspace directly in your browser, or visit the project website for an introduction.
 
 ### First launch and browser caching
 
@@ -39,15 +46,15 @@ A multiplayer session has two roles:
 
 All players must be connected to the same trusted local network or to a private VPN that connects their networks.
 
-### Important: Host App availability
+### Important: Separate Host App
 
-The browser game is published here, but the compatible Host App installer/package and its public download instructions have **not yet been published in this repository**. The Host App is a separate host-only service; it is not another game client. Until a compatible Host App package is distributed, visitors can launch the browser game, but cannot independently create a hosted LAN room using this repository alone.
+The Host App is now distributed in its own repository: **[NEXUS LAB Host](https://github.com/kzlca/nexus-lab-host)**. That repository provides Linux and Windows preview downloads, checksum-verification instructions, and the complete host/guest setup guide. The current preview packages are temporary GitHub Actions artifacts and expire on **January 16, 2027**; permanent Release assets will replace them after acceptance testing.
 
-The **Host on LAN** control is intentionally not shown in the public GitHub Pages game. Hosting is started from the Host App. The browser game provides the guest **Join Host** flow.
+The Host App is a separate host-only service, not another game client. The **Host on LAN** control is intentionally not shown in the public GitHub Pages game. Hosting is started from the Host App; the browser game provides the guest **Join Host** flow.
 
-### How LAN joining is intended to work
+### How LAN joining works
 
-Once a compatible Host App release is available:
+With the Host App installed:
 
 1. **Host starts the Host App.** The host selects the GitHub Pages game website, starts hosting, and obtains the computer's private LAN IPv4 address from the Host App dashboard.
 2. **Host prepares the LAN certificate.** The Host App provides a private-network certificate setup page. Each browser that joins must trust the host's local certificate authority before connecting securely. Follow the Host App's certificate instructions; Firefox users may need to import the CA certificate under **Settings → Privacy & Security → Certificates → View Certificates → Authorities**, then restart Firefox.
@@ -87,7 +94,7 @@ This public repository contains the introduction website and exported browser ga
 - [x] Public introduction page published with GitHub Pages.
 - [x] Browser game published under `/play/`.
 - [x] PWA service-worker support enabled in the Web export.
-- [ ] Compatible Host App public package and host setup guide.
+- [x] Separate Host App repository with Linux and Windows preview packages and a full setup guide.
 - [ ] End-to-end multiplayer verification between two separate computers on a LAN.
 
-For now, use the [introduction page](https://kzlca.github.io/nexus-lab/) to access NEXUS LAB.
+Use the **PLAY NOW** button at the top of this page to launch NEXUS LAB.
