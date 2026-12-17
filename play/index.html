@@ -89,6 +89,49 @@ body {
 	text-align: center;
 	z-index: 1;
 }
+		
+/* NEXUS_LAB_OFFLINE_INSTALL_STYLE_V1 */
+#nexus-offline-install[hidden] { display: none !important; }
+#nexus-offline-install {
+	position: fixed;
+	z-index: 10000;
+	left: 16px;
+	right: 16px;
+	bottom: 16px;
+	max-width: 720px;
+	margin: 0 auto;
+	padding: 14px 16px;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 14px;
+	color: #f5f5f5;
+	background: rgba(24, 28, 34, 0.96);
+	border: 1px solid rgba(255,255,255,0.2);
+	border-radius: 12px;
+	box-shadow: 0 8px 32px rgba(0,0,0,0.45);
+	font: 14px/1.4 system-ui, sans-serif;
+}
+#nexus-offline-install-copy { min-width: 0; }
+#nexus-offline-install-title { display: block; font-weight: 700; margin-bottom: 3px; }
+#nexus-offline-install-status { display: block; color: #c9d1d9; overflow-wrap: anywhere; }
+#nexus-offline-install-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
+#nexus-offline-install button {
+	border: 0;
+	border-radius: 8px;
+	padding: 10px 13px;
+	font: 600 13px/1.2 system-ui, sans-serif;
+	cursor: pointer;
+}
+#nexus-offline-install-save { color: #101820; background: #e7edf5; }
+#nexus-offline-install-save:disabled { opacity: 0.6; cursor: progress; }
+#nexus-offline-install-dismiss { color: #e7edf5; background: #3a424c; }
+@media (max-width: 560px) {
+	#nexus-offline-install { align-items: stretch; flex-direction: column; }
+	#nexus-offline-install-actions { justify-content: flex-end; }
+}
+
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
@@ -110,11 +153,240 @@ body {
 			<div id="status-notice"></div>
 		</div>
 
+
+		<!-- NEXUS_LAB_OFFLINE_INSTALL_UI_V1 -->
+		<section id="nexus-offline-install" hidden aria-live="polite">
+			<div id="nexus-offline-install-copy">
+				<strong id="nexus-offline-install-title">Keep NEXUS LAB on this device</strong>
+				<span id="nexus-offline-install-status">Save the game files once for offline play. This copy belongs to this browser.</span>
+			</div>
+			<div id="nexus-offline-install-actions">
+				<button id="nexus-offline-install-save" type="button">Install for offline play</button>
+				<button id="nexus-offline-install-dismiss" type="button">Later</button>
+			</div>
+		</section>
+		<script src="nexus-build.js"></script>
 		<script src="index.js"></script>
 		<script>
 const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":75981668,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
+
+// NEXUS_LAB_OFFLINE_VERSION_SYNC_V1_1
+let NEXUS_LAB_VERSION_SYNC_FAILED = false;
+function getNexusLabWorkerBuildId(worker) {
+	return new Promise((resolve) => {
+		if (!worker || typeof MessageChannel === 'undefined') {
+			resolve(null);
+			return;
+		}
+		const channel = new MessageChannel();
+		let settled = false;
+		const finish = (value) => {
+			if (settled) return;
+			settled = true;
+			window.clearTimeout(timeout);
+			channel.port1.close();
+			resolve(value);
+		};
+		const timeout = window.setTimeout(() => finish(null), 5000);
+		channel.port1.onmessage = (event) => finish(event.data && event.data.buildId ? event.data.buildId : null);
+		try {
+			worker.postMessage({ type: 'nexus-lab-get-build-id' }, [channel.port2]);
+		} catch (error) {
+			console.warn('[NEXUS LAB PWA] Could not query the active Service Worker version:', error);
+			finish(null);
+		}
+	});
+}
+
+
+// NEXUS_LAB_OFFLINE_INSTALL_LOGIC_V1
+(() => {
+	const BUILD_ID = self.NEXUS_LAB_BUILD_ID;
+	const ASSET_CACHE_PREFIX = 'NEXUS LAB-game-assets-';
+	const ASSET_CACHE_NAME = ASSET_CACHE_PREFIX + BUILD_ID;
+	const VERSION_PARAMETER = 'nexus-version';
+	const ASSET_FILES = ['index.wasm', 'index.pck'];
+	const MARKER_URL = new URL('__nexus_lab_offline_install__.json', location.href).href;
+	const panel = document.getElementById('nexus-offline-install');
+	const saveButton = document.getElementById('nexus-offline-install-save');
+	const dismissButton = document.getElementById('nexus-offline-install-dismiss');
+	const status = document.getElementById('nexus-offline-install-status');
+	let deferredInstallPrompt = null;
+
+	window.addEventListener('beforeinstallprompt', (event) => {
+		// Chromium-based browsers: keep the native app-install prompt for the button click.
+		event.preventDefault();
+		deferredInstallPrompt = event;
+	});
+
+	function setStatus(message) {
+		status.textContent = message;
+	}
+
+	function versionedAssetUrl(file) {
+		const url = new URL(file, location.href);
+		url.searchParams.set(VERSION_PARAMETER, BUILD_ID);
+		return url.href;
+	}
+
+	async function isInstalledForCurrentBuild() {
+		try {
+			const cache = await caches.open(ASSET_CACHE_NAME);
+			const marker = await cache.match(MARKER_URL);
+			if (!marker) return false;
+			const savedAssets = await Promise.all(ASSET_FILES.map((file) => cache.match(versionedAssetUrl(file))));
+			return savedAssets.every((response) => Boolean(response && response.ok));
+		} catch (error) {
+			console.warn('[NEXUS LAB PWA] Could not inspect offline install state:', error);
+			return false;
+		}
+	}
+
+	async function showPanel() {
+		const installed = await isInstalledForCurrentBuild();
+		panel.hidden = false;
+		if (installed) {
+			document.getElementById('nexus-offline-install-title').textContent = 'NEXUS LAB is saved on this browser';
+			setStatus(`Offline copy ready for version ${BUILD_ID}. Select Update only after publishing a new version.`);
+			saveButton.textContent = 'Refresh offline copy';
+		} else {
+			document.getElementById('nexus-offline-install-title').textContent = 'Keep NEXUS LAB on this device';
+			setStatus('Save the game files once for offline play. This copy belongs to this browser.');
+			saveButton.textContent = 'Install for offline play';
+		}
+	}
+
+	async function saveOfflineCopy() {
+		const expectedBytes = Object.values(GODOT_CONFIG.fileSizes || {}).reduce((sum, value) => sum + Number(value || 0), 0);
+		let persistencePromise = Promise.resolve(false);
+		if (navigator.storage && typeof navigator.storage.persist === 'function') {
+			try {
+				// Called directly from the user's click. Firefox may ask for permission here.
+				persistencePromise = navigator.storage.persist().catch((error) => {
+					console.warn('[NEXUS LAB PWA] Persistent storage request failed:', error);
+					return false;
+				});
+			} catch (error) {
+				console.warn('[NEXUS LAB PWA] Persistent storage request failed:', error);
+			}
+		}
+
+		let nativeInstallChoice = null;
+		if (deferredInstallPrompt) {
+			const promptEvent = deferredInstallPrompt;
+			deferredInstallPrompt = null;
+			try {
+				// Must be invoked synchronously in the click handler while user activation is live.
+				const promptResult = promptEvent.prompt();
+				if (promptResult && typeof promptResult.catch === 'function') {
+					promptResult.catch((error) => console.warn('[NEXUS LAB PWA] Native app-install prompt failed:', error));
+				}
+				nativeInstallChoice = promptEvent.userChoice;
+			} catch (error) {
+				console.warn('[NEXUS LAB PWA] Browser app-install prompt was unavailable:', error);
+			}
+		}
+
+		const persistent = await persistencePromise;
+		if (!navigator.serviceWorker || !navigator.serviceWorker.controller) {
+			throw new Error('The offline service worker is not controlling this page. Reload the game online and try again.');
+		}
+		if (!('caches' in window) || !('fetch' in window)) {
+			throw new Error('This browser does not support the storage features required for offline play.');
+		}
+
+		if (navigator.storage && typeof navigator.storage.estimate === 'function') {
+			const estimate = await navigator.storage.estimate();
+			if (Number.isFinite(estimate.quota) && Number.isFinite(estimate.usage) && expectedBytes > 0) {
+				const available = estimate.quota - estimate.usage;
+				const recommended = Math.ceil(expectedBytes * 1.15);
+				if (available < recommended) {
+					throw new Error(`Not enough browser storage. NEXUS LAB needs about ${Math.ceil(recommended / 1048576)} MiB; this browser reports about ${Math.max(0, Math.floor(available / 1048576))} MiB available.`);
+				}
+			}
+		}
+
+		const cache = await caches.open(ASSET_CACHE_NAME);
+		const assetUrls = ASSET_FILES.map(versionedAssetUrl);
+		try {
+			for (let index = 0; index < ASSET_FILES.length; index += 1) {
+				const file = ASSET_FILES[index];
+				setStatus(`Saving game file ${index + 1} of ${ASSET_FILES.length}: ${file}. Keep this tab open.`);
+				const url = assetUrls[index];
+				// force-cache reuses the successful first-load HTTP response when still available.
+				// If the browser no longer has it, Fetch downloads the same versioned URL once.
+				const response = await fetch(url, { cache: 'force-cache', credentials: 'same-origin' });
+				if (response.status !== 200 || response.type === 'opaque') {
+					throw new Error(`Could not save a complete ${file}: HTTP ${response.status}. Check the connection and try again.`);
+				}
+				// Page-context Cache.put consumes the response body; no concurrent SW cache clone.
+				await cache.put(url, response);
+				const stored = await cache.match(url);
+				if (!stored || !stored.ok) {
+					throw new Error(`The browser did not verify the saved copy of ${file}.`);
+				}
+			}
+		} catch (error) {
+			// Keep an older verified installation intact; remove incomplete first-time writes.
+			if (!(await cache.match(MARKER_URL))) {
+				await Promise.all(assetUrls.map((url) => cache.delete(url)));
+			}
+			throw error;
+		}
+
+		const metadata = {
+			app: 'NEXUS LAB',
+			version: BUILD_ID,
+			savedAt: new Date().toISOString(),
+			files: ASSET_FILES,
+		};
+		await cache.put(MARKER_URL, new Response(JSON.stringify(metadata), {
+			headers: { 'Content-Type': 'application/json; charset=utf-8' },
+		}));
+
+		// Do not delete the previous version until the complete new version is verified.
+		const names = await caches.keys();
+		await Promise.all(names
+			.filter((name) => name.startsWith(ASSET_CACHE_PREFIX) && name !== ASSET_CACHE_NAME)
+			.map((name) => caches.delete(name)));
+
+		let installOutcome = null;
+		if (nativeInstallChoice) {
+			try { installOutcome = await nativeInstallChoice; } catch (error) {
+				console.warn('[NEXUS LAB PWA] Native installation result was unavailable:', error);
+			}
+		}
+
+		if (persistent) {
+			setStatus(`Offline copy saved for version ${BUILD_ID}. Persistent storage was granted in this browser.`);
+		} else {
+			setStatus(`Offline copy saved for version ${BUILD_ID}, but persistent storage was not granted. The browser may still evict it under storage pressure.`);
+		}
+		document.getElementById('nexus-offline-install-title').textContent =
+			installOutcome && installOutcome.outcome === 'accepted'
+				? 'NEXUS LAB app installed and saved offline'
+				: 'NEXUS LAB saved for offline play';
+		saveButton.textContent = 'Offline copy ready';
+	}
+
+	saveButton.addEventListener('click', async () => {
+		saveButton.disabled = true;
+		try {
+			setStatus('Preparing persistent storage…');
+			await saveOfflineCopy();
+		} catch (error) {
+			console.error('[NEXUS LAB PWA] Offline installation failed:', error);
+			setStatus(error instanceof Error ? error.message : String(error));
+		} finally {
+			saveButton.disabled = false;
+		}
+	});
+
+	dismissButton.addEventListener('click', () => { panel.hidden = true; });
+	window.addEventListener('nexus-lab-game-ready', showPanel, { once: true });
+})();
 
 // NEXUS LAB PWA STARTUP V2
 // Install and activate the service worker before Godot requests index.wasm/index.pck.
@@ -124,26 +396,11 @@ async function prepareNexusLabPwa() {
 		return false;
 	}
 
-	if (navigator.storage && typeof navigator.storage.persist === 'function') {
-		try {
-			const persistent = await navigator.storage.persist();
-			console.info('[NEXUS LAB PWA] Persistent storage:', persistent ? 'granted' : 'not granted; browser eviction remains possible.');
-			if (navigator.storage.estimate) {
-				const estimate = await navigator.storage.estimate();
-				console.info('[NEXUS LAB PWA] Storage estimate (MiB):', {
-					usage: Math.round((estimate.usage || 0) / 1048576),
-					quota: Math.round((estimate.quota || 0) / 1048576),
-				});
-			}
-		} catch (error) {
-			console.warn('[NEXUS LAB PWA] Persistent storage request failed:', error);
-		}
-	}
 
 	try {
 		const registration = await navigator.serviceWorker.register(
 			GODOT_CONFIG.serviceWorker,
-			{ scope: './' }
+			{ scope: './', updateViaCache: 'none' }
 		);
 		try {
 			await registration.update();
@@ -199,6 +456,28 @@ async function prepareNexusLabPwa() {
 
 		if (controlled) {
 			try { sessionStorage.removeItem('nexus-lab-pwa-control-reload-v2'); } catch (error) { /* Storage may be restricted. */ }
+			const workerBuildId = await getNexusLabWorkerBuildId(navigator.serviceWorker.controller);
+			if (!workerBuildId || workerBuildId !== self.NEXUS_LAB_BUILD_ID) {
+				const targetBuild = workerBuildId || 'unknown';
+				const reloadKey = `nexus-lab-pwa-build-sync-${targetBuild}`;
+				let alreadyRetried = true;
+				try { alreadyRetried = sessionStorage.getItem(reloadKey) === '1'; } catch (error) { /* Treat unavailable session storage as already retried. */ }
+				if (!alreadyRetried) {
+					try { sessionStorage.setItem(reloadKey, '1'); } catch (error) { /* Reload is still attempted once in this tab. */ }
+					console.warn('[NEXUS LAB PWA] Page and Service Worker versions differ; reloading once to synchronize them.', {
+						pageBuildId: self.NEXUS_LAB_BUILD_ID, workerBuildId,
+					});
+					window.location.reload();
+					return await new Promise(() => {});
+				}
+				NEXUS_LAB_VERSION_SYNC_FAILED = true;
+				console.error('[NEXUS LAB PWA] Page and Service Worker versions still differ after one reload. Game startup has been stopped.', {
+					pageBuildId: self.NEXUS_LAB_BUILD_ID, workerBuildId,
+				});
+				return false;
+			}
+			try { sessionStorage.removeItem(`nexus-lab-pwa-build-sync-${workerBuildId}`); } catch (error) { /* Storage may be restricted. */ }
+			console.info('[NEXUS LAB PWA] Service Worker and page build versions match:', workerBuildId);
 			console.info('[NEXUS LAB PWA] Service worker is active and controls this page before Godot asset downloads.');
 			return true;
 		}
@@ -228,6 +507,14 @@ async function prepareNexusLabPwa() {
 }
 
 prepareNexusLabPwa().then((cacheControlled) => {
+	if (NEXUS_LAB_VERSION_SYNC_FAILED) {
+		const statusOverlay = document.getElementById('status');
+		const statusNotice = document.getElementById('status-notice');
+		statusOverlay.style.visibility = 'visible';
+		statusNotice.style.display = 'block';
+		statusNotice.textContent = 'NEXUS LAB could not synchronize its game version. Reconnect to the Internet and reload this page.';
+		return;
+	}
 	if (!cacheControlled) {
 		console.warn('[NEXUS LAB PWA] Cache control is not confirmed for this visit.');
 	}
@@ -327,6 +614,7 @@ prepareNexusLabPwa().then((cacheControlled) => {
 			},
 		}).then(() => {
 			setStatusMode('hidden');
+			window.dispatchEvent(new Event('nexus-lab-game-ready'));
 		}, displayFailureNotice);
 	}
 }());
