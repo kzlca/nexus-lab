@@ -154,6 +154,193 @@ h1 span {
 }
 .play svg { width: 18px; height: 18px; }
 .subnote { color: #8293a9; font-size: 11px; }
+.secondary-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 15px 18px;
+  border: 1px solid rgba(115, 213, 255, .35);
+  border-radius: 8px;
+  color: #c9efff;
+  background: rgba(25, 68, 91, .24);
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: .12em;
+  text-decoration: none;
+  transition: transform .2s, border-color .2s, background .2s;
+}
+.secondary-action:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  background: rgba(25, 95, 125, .32);
+}
+.host-downloads {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 35px 28px 75px;
+  scroll-margin-top: 20px;
+}
+.section-heading {
+  max-width: 700px;
+  margin-bottom: 25px;
+}
+.section-heading .kicker {
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .2em;
+}
+.section-heading h2 {
+  margin: 12px 0 10px;
+  font-size: clamp(30px, 4vw, 43px);
+  letter-spacing: -.045em;
+}
+.section-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.download-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.download-card {
+  padding: 25px;
+  border: 1px solid rgba(115, 213, 255, .2);
+  border-radius: 13px;
+  background: linear-gradient(145deg, rgba(20, 42, 62, .78), rgba(11, 18, 30, .88));
+  box-shadow: 0 18px 55px rgba(0,0,0,.18);
+}
+.download-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.download-os {
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .17em;
+}
+.arch {
+  color: #8fa3b9;
+  font-size: 10px;
+  letter-spacing: .1em;
+}
+.download-card h3 {
+  margin: 12px 0 8px;
+  font-size: 22px;
+  letter-spacing: -.025em;
+}
+.download-card p {
+  min-height: 44px;
+  margin: 0 0 17px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.filename {
+  display: block;
+  margin: 0 0 17px;
+  padding: 10px 11px;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: #bdccdc;
+  background: rgba(3, 10, 18, .5);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+}
+.download-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  padding: 13px 15px;
+  border-radius: 7px;
+  color: #06121b;
+  background: linear-gradient(110deg, #9ce8ff, #58bce9);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .12em;
+  text-align: center;
+  text-decoration: none;
+  transition: transform .2s, box-shadow .2s;
+}
+.download-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(55, 170, 220, .22);
+}
+.download-footnote {
+  margin-top: 12px;
+  color: #8293a9;
+  font-size: 10px;
+  line-height: 1.65;
+}
+.quick-install {
+  margin-top: 20px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.quick-install h3 {
+  margin: 0 0 15px;
+  font-size: 17px;
+}
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.quick-step b {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 12px;
+}
+.quick-step p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.75;
+}
+.quick-step code {
+  display: block;
+  margin-top: 9px;
+  padding: 11px 12px;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: #bceaff;
+  background: rgba(3, 10, 18, .64);
+  font-size: 11px;
+}
+.quick-note {
+  margin-top: 17px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: #9aacc0;
+  font-size: 10px;
+  line-height: 1.7;
+}
+.quick-note a { color: var(--accent); }
+.top-nav {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.top-nav a {
+  color: #a9bacd;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .13em;
+  text-decoration: none;
+}
+.top-nav a:hover { color: var(--accent); }
 .visual {
   min-height: 390px;
   position: relative;
@@ -250,6 +437,8 @@ footer {
 @media (max-width: 760px) {
   header { padding: 20px; }
   .nav-note { display: none; }
+  .top-nav { gap: 13px; }
+  .top-nav a { font-size: 9px; }
   .hero {
     min-height: auto;
     padding: 70px 23px 50px;
@@ -261,6 +450,10 @@ footer {
   .core { width: 175px; height: 175px; }
   .core img { width: 95px; height: 95px; }
   .features { grid-template-columns: 1fr; padding: 15px 23px 55px; }
+  .host-downloads { padding: 30px 23px 55px; }
+  .download-grid, .quick-grid { grid-template-columns: 1fr; }
+  .download-card p { min-height: 0; }
+  .quick-install { padding: 19px; }
   footer { padding: 20px 23px 30px; flex-direction: column; }
 }
 </style>
@@ -271,7 +464,10 @@ footer {
     <img src="./play/index.icon.png" alt="">
     <span>NEXUS LAB<small>SHARED DIGITAL SPACE</small></span>
   </a>
-  <div class="nav-note">EXPLORE · CONNECT · EXPERIENCE</div>
+  <nav class="top-nav" aria-label="Main navigation">
+    <a href="./play/">PLAY NOW</a>
+    <a href="#host-app">DOWNLOAD HOST APP</a>
+  </nav>
 </header>
 
 <main>
@@ -293,6 +489,9 @@ footer {
       </a>
       <span class="subnote">No game installation required</span>
     </div>
+    <div class="actions">
+      <a class="secondary-action" href="#host-app">HOST A ROOM · DOWNLOAD APP</a>
+    </div>
   </div>
 
   <div class="visual" aria-hidden="true">
@@ -300,6 +499,77 @@ footer {
     <div class="core"><img src="./play/index.icon.png" alt=""></div>
     <div class="float-label label-one">ONE SHARED SPACE</div>
     <div class="float-label label-two">BUILT FOR CONNECTION</div>
+  </div>
+</section>
+
+<section class="host-downloads" id="host-app" aria-labelledby="host-app-title">
+  <div class="section-heading">
+    <div class="kicker">HOST YOUR OWN ROOM</div>
+    <h2 id="host-app-title">Download NEXUS LAB Host</h2>
+    <p>
+      Want to host a private room for people on your local network? Install the small
+      Host App on one computer. Everyone else joins through the browser — guests do
+      not need to install the Host App.
+    </p>
+  </div>
+
+  <div class="download-grid">
+    <article class="download-card">
+      <div class="download-top">
+        <span class="download-os">LINUX</span>
+        <span class="arch">64-BIT · x86_64</span>
+      </div>
+      <h3>Linux Host App</h3>
+      <p>For 64-bit Linux desktop systems. Extract the package and run the included installer script.</p>
+      <code class="filename">NEXUS-LAB-Host-linux-x86_64.zip</code>
+      <a class="download-button" href="https://github.com/kzlca/nexus-lab-host/actions/runs/49963021082/artifacts/17074661865">
+        DOWNLOAD LINUX BUILD
+      </a>
+      <div class="download-footnote">Temporary verified build artifact. Download the artifact, extract it, then use the Host App ZIP and checksum inside.</div>
+    </article>
+
+    <article class="download-card">
+      <div class="download-top">
+        <span class="download-os">WINDOWS</span>
+        <span class="arch">64-BIT · x86_64</span>
+      </div>
+      <h3>Windows Host App</h3>
+      <p>For 64-bit Windows. Extract the package and double-click the included installer batch file.</p>
+      <code class="filename">NEXUS-LAB-Host-windows-x86_64.zip</code>
+      <a class="download-button" href="https://github.com/kzlca/nexus-lab-host/actions/runs/49964797589/artifacts/17075588890">
+        DOWNLOAD WINDOWS BUILD
+      </a>
+      <div class="download-footnote">Temporary verified build artifact. Download the artifact, extract it, then use the Host App ZIP and checksum inside.</div>
+    </article>
+  </div>
+
+  <div class="quick-install">
+    <h3>Quick install</h3>
+    <div class="quick-grid">
+      <div class="quick-step">
+        <b>Linux</b>
+        <p>Extract the downloaded artifact, extract the Host App ZIP inside it, open a terminal in the extracted <code>NEXUS-LAB-Host</code> folder, then run:</p>
+        <code>bash scripts/install_nexus_host_linux.sh</code>
+        <p style="margin-top:8px">Open <strong>NEXUS LAB Host</strong> from your application menu.</p>
+      </div>
+      <div class="quick-step">
+        <b>Windows</b>
+        <p>Extract the downloaded artifact, extract the Host App ZIP inside it, open <code>NEXUS-LAB-Host/scripts</code>, then double-click:</p>
+        <code>install_nexus_host_windows.bat</code>
+        <p style="margin-top:8px">Open <strong>NEXUS LAB Host</strong> from the Windows Start menu.</p>
+      </div>
+    </div>
+    <div class="quick-note">
+      <strong>After installation:</strong> open the Host App, press <strong>Start Hosting</strong>, and wait for
+      <strong>READY</strong>. Allow access on trusted <strong>Private networks only</strong> if your firewall asks.
+      Guests use the browser game and the host's private LAN address. Do not expose host ports to the public Internet.
+      Read the <a href="https://github.com/kzlca/nexus-lab-host/blob/main/docs/INSTALLING-NEXUS-LAB-HOST.md">complete installation and guest setup guide</a>
+      for checksum verification, certificate trust, upgrades and troubleshooting.
+    </div>
+  </div>
+  <div class="download-footnote">
+    These are the current build artifacts, not permanent release downloads. GitHub Actions artifacts expire after 30 days;
+    permanent Release downloads will replace these links after final acceptance testing.
   </div>
 </section>
 
