@@ -1,182 +1,93 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="760" viewBox="0 0 1800 760" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1800" height="760" viewBox="0 0 1800 760" role="img" aria-labelledby="title desc">
   <title id="title">NEXUS LAB — Share, Connect, Collaborate</title>
-  <desc id="desc">A cinematic blue digital workspace banner featuring the NEXUS LAB orbital N logo and a futuristic shared collaboration environment.</desc>
+  <desc id="desc">The real NEXUS LAB headquarters screenshot blended with the original NEXUS LAB orbital N logo in a cinematic blue banner.</desc>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#020716"/>
-      <stop offset=".48" stop-color="#071a3a"/>
-      <stop offset="1" stop-color="#020918"/>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#020817"/>
+      <stop offset=".58" stop-color="#071936"/>
+      <stop offset="1" stop-color="#020817"/>
     </linearGradient>
-    <radialGradient id="glow" cx="70%" cy="37%" r="65%">
-      <stop offset="0" stop-color="#0879e8" stop-opacity=".42"/>
-      <stop offset=".55" stop-color="#0750b5" stop-opacity=".12"/>
-      <stop offset="1" stop-color="#020716" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#153d72" stop-opacity=".72"/>
-      <stop offset=".52" stop-color="#071b3a" stop-opacity=".46"/>
-      <stop offset="1" stop-color="#020b1e" stop-opacity=".82"/>
+    <linearGradient id="sceneFade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#03102a" stop-opacity=".82"/>
+      <stop offset=".16" stop-color="#03102a" stop-opacity=".24"/>
+      <stop offset=".42" stop-color="#03102a" stop-opacity="0"/>
+      <stop offset="1" stop-color="#03102a" stop-opacity=".12"/>
     </linearGradient>
-    <linearGradient id="tile" x1="0" y1="0" x2="0.9" y2="1">
-      <stop offset="0" stop-color="#071b3c"/>
-      <stop offset=".55" stop-color="#020c22"/>
-      <stop offset="1" stop-color="#06193b"/>
+    <linearGradient id="bottomShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#020817" stop-opacity="0"/>
+      <stop offset="1" stop-color="#020817" stop-opacity=".72"/>
     </linearGradient>
-    <linearGradient id="nFace" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#a8f4ff"/>
-      <stop offset=".22" stop-color="#36c8ff"/>
-      <stop offset=".56" stop-color="#0874f2"/>
-      <stop offset="1" stop-color="#604dff"/>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#061b3e" stop-opacity=".96"/>
+      <stop offset="1" stop-color="#020a1c" stop-opacity=".97"/>
     </linearGradient>
-    <linearGradient id="nSide" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#29baff"/>
-      <stop offset="1" stop-color="#193cbd"/>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b5f6ff"/>
+      <stop offset=".45" stop-color="#38c8ff"/>
+      <stop offset="1" stop-color="#4168ff"/>
     </linearGradient>
-    <linearGradient id="orbit" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset=".4" stop-color="#84eaff"/>
-      <stop offset=".7" stop-color="#258dff"/>
-      <stop offset="1" stop-color="#ffffff"/>
-    </linearGradient>
-    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0a5ac1" stop-opacity=".24"/>
-      <stop offset="1" stop-color="#020817" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1b8cff" stop-opacity=".45"/>
-      <stop offset="1" stop-color="#062352" stop-opacity=".78"/>
-    </linearGradient>
-    <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
-      <feGaussianBlur stdDeviation="13" result="blur"/>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
       <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <filter id="smallGlow" x="-80%" y="-80%" width="260%" height="260%">
-      <feGaussianBlur stdDeviation="4" result="blur"/>
-      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="18" result="blur"/>
+      <feOffset dy="12" result="offset"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".55"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
-      <path d="M48 0H0V48" fill="none" stroke="#55aaff" stroke-opacity=".10" stroke-width="1"/>
+    <clipPath id="sceneClip"><rect x="590" y="58" width="1165" height="642" rx="28"/></clipPath>
+    <pattern id="grid" width="46" height="46" patternUnits="userSpaceOnUse">
+      <path d="M46 0H0V46" fill="none" stroke="#57bfff" stroke-opacity=".09" stroke-width="1"/>
     </pattern>
   </defs>
 
-  <rect width="1800" height="760" fill="url(#bg)"/>
-  <rect width="1800" height="760" fill="url(#glow)"/>
+  <rect width="1800" height="760" fill="url(#background)"/>
   <rect width="1800" height="760" fill="url(#grid)" opacity=".55"/>
-  <g fill="#b9eaff" opacity=".8">
-    <circle cx="78" cy="72" r="2"/><circle cx="705" cy="96" r="1.5"/><circle cx="862" cy="54" r="1.5"/>
-    <circle cx="1104" cy="80" r="2"/><circle cx="1372" cy="55" r="1.4"/><circle cx="1690" cy="116" r="2"/>
-    <circle cx="1740" cy="274" r="1.5"/><circle cx="770" cy="370" r="1.5"/><circle cx="1268" cy="186" r="1.3"/>
+  <circle cx="280" cy="320" r="430" fill="#0756c4" opacity=".16" filter="url(#glow)"/>
+
+  <!-- Real in-game headquarters screenshot -->
+  <g clip-path="url(#sceneClip)">
+    <image x="590" y="58" width="1165" height="642"
+      xlink:href="https://raw.githubusercontent.com/kzlca/nexus-lab/main/Assets/nexus-lab-screenshot1.png"
+      preserveAspectRatio="xMidYMid slice"/>
+    <rect x="590" y="58" width="1165" height="642" fill="url(#sceneFade)"/>
+    <rect x="590" y="58" width="1165" height="642" fill="url(#bottomShade)"/>
+    <path d="M590 170H1755" stroke="#8beaff" stroke-opacity=".24" stroke-width="2"/>
+    <path d="M590 690H1755" stroke="#4abfff" stroke-opacity=".38" stroke-width="2"/>
+  </g>
+  <rect x="590" y="58" width="1165" height="642" rx="28" fill="none" stroke="#5bcaff" stroke-opacity=".85" stroke-width="3" filter="url(#shadow)"/>
+  <rect x="600" y="68" width="1145" height="622" rx="21" fill="none" stroke="#c6f5ff" stroke-opacity=".22" stroke-width="1.5"/>
+
+  <!-- Original NEXUS LAB logo asset -->
+  <g filter="url(#shadow)">
+    <rect x="54" y="110" width="565" height="565" rx="48" fill="url(#panel)" stroke="#4d9dff" stroke-opacity=".9" stroke-width="3"/>
+    <rect x="66" y="122" width="541" height="541" rx="38" fill="none" stroke="#a9eaff" stroke-opacity=".18" stroke-width="2"/>
+    <image x="87" y="143" width="500" height="500"
+      xlink:href="https://raw.githubusercontent.com/kzlca/nexus-lab/main/play/index.icon.png"
+      preserveAspectRatio="xMidYMid meet"/>
   </g>
 
-  <!-- Panoramic virtual workspace -->
-  <g opacity=".96">
-    <path d="M675 90Q1220 -5 1760 95V505H675Z" fill="url(#glass)" stroke="#4aaeff" stroke-opacity=".28" stroke-width="2"/>
-    <path d="M710 116Q1205 28 1725 118V480H710Z" fill="#061a38" fill-opacity=".42" stroke="#51b8ff" stroke-opacity=".2"/>
-    <path d="M1020 87V496M1378 95V496M710 310H1725" fill="none" stroke="#6ac8ff" stroke-opacity=".17" stroke-width="2"/>
-    <path d="M710 120L1020 87M1020 87L1378 95M1378 95L1725 118" fill="none" stroke="#a1e9ff" stroke-opacity=".32" stroke-width="2"/>
-    <g fill="#0b3470" opacity=".82">
-      <path d="M765 400V330H800V286H827V356H850V245H883V400Z"/>
-      <path d="M905 400V315H932V270H958V350H982V238H1010V400Z"/>
-      <path d="M1050 400V300H1080V250H1104V345H1130V210H1162V400Z"/>
-      <path d="M1190 400V315H1217V278H1247V340H1274V230H1308V400Z"/>
-      <path d="M1340 400V306H1370V265H1400V350H1428V222H1457V400Z"/>
-      <path d="M1490 400V315H1521V280H1547V346H1576V235H1606V400Z"/>
-      <path d="M1640 400V312H1666V270H1696V400Z"/>
-    </g>
-    <g stroke="#3db8ff" stroke-width="2" opacity=".65">
-      <path d="M784 350h9m-9 13h9m-9 13h9M859 310h8m-8 13h8m-8 13h8M994 280h8m-8 13h8m-8 13h8M1145 260h8m-8 13h8m-8 13h8M1290 310h8m-8 13h8m-8 13h8M1474 290h8m-8 13h8m-8 13h8M1620 300h8m-8 13h8m-8 13h8"/>
-    </g>
-  </g>
-
-  <!-- Floating collaboration screens -->
-  <g filter="url(#smallGlow)">
-    <g transform="translate(760 205)">
-      <rect width="230" height="142" rx="14" fill="url(#screen)" stroke="#55c8ff" stroke-opacity=".8" stroke-width="2"/>
-      <rect x="14" y="14" width="202" height="114" rx="8" fill="#061a3a" fill-opacity=".55" stroke="#55baff" stroke-opacity=".28"/>
-      <circle cx="115" cy="70" r="40" fill="none" stroke="#46c8ff" stroke-width="2" opacity=".8"/>
-      <ellipse cx="115" cy="70" rx="17" ry="40" fill="none" stroke="#46c8ff" stroke-width="1.5" opacity=".8"/>
-      <path d="M75 70H155M82 49H148M82 91H148" stroke="#46c8ff" stroke-width="1.3" opacity=".7"/>
-      <path d="M115 30V110" stroke="#46c8ff" opacity=".45"/>
-    </g>
-    <g transform="translate(1110 218)">
-      <rect width="215" height="128" rx="14" fill="url(#screen)" stroke="#55c8ff" stroke-opacity=".8" stroke-width="2"/>
-      <rect x="14" y="14" width="187" height="100" rx="8" fill="#061a3a" fill-opacity=".58"/>
-      <path d="M107 35l31 18v36l-31 18-31-18V53Z" fill="none" stroke="#68d9ff" stroke-width="2"/>
-      <path d="M76 53l31 18 31-18M107 71v36" fill="none" stroke="#68d9ff" stroke-width="1.5"/>
-      <circle cx="107" cy="71" r="4" fill="#fff" filter="url(#smallGlow)"/>
-    </g>
-    <g transform="translate(1450 205)">
-      <rect width="245" height="142" rx="14" fill="url(#screen)" stroke="#55c8ff" stroke-opacity=".8" stroke-width="2"/>
-      <rect x="14" y="14" width="217" height="114" rx="8" fill="#061a3a" fill-opacity=".58"/>
-      <g fill="#70dfff">
-        <circle cx="82" cy="57" r="13"/><circle cx="122" cy="49" r="15"/><circle cx="164" cy="57" r="13"/>
-        <path d="M58 91q0-22 24-22t24 22v8H58ZM92 91q0-27 30-27t30 27v8H92ZM140 91q0-22 24-22t24 22v8h-48Z"/>
-      </g>
+  <!-- Brand eyebrow and editorial details -->
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="78" y="77" fill="#a8e8ff" font-size="16" font-weight="700" letter-spacing="4">WELCOME TO</text>
+    <text x="680" y="112" fill="#ffffff" font-size="18" font-weight="700" letter-spacing="4">THE NEXUS LAB HEADQUARTERS</text>
+    <path d="M680 132H1030" stroke="url(#accent)" stroke-width="3" filter="url(#glow)"/>
+    <g transform="translate(1450 626)">
+      <rect width="260" height="40" rx="20" fill="#03132e" fill-opacity=".85" stroke="#7edfff" stroke-opacity=".7"/>
+      <circle cx="23" cy="20" r="5" fill="#64e0ff" filter="url(#glow)"/>
+      <text x="42" y="26" fill="#eafaff" font-size="13" font-weight="700" letter-spacing="1.5">EXPLORE THE SPACE</text>
     </g>
   </g>
 
-  <!-- Central holographic collaboration table -->
-  <g>
-    <ellipse cx="1248" cy="570" rx="405" ry="94" fill="#087bff" opacity=".10" filter="url(#softGlow)"/>
-    <ellipse cx="1248" cy="548" rx="292" ry="58" fill="#061936" stroke="#4bc8ff" stroke-opacity=".78" stroke-width="3"/>
-    <ellipse cx="1248" cy="541" rx="252" ry="43" fill="#0d3d7c" fill-opacity=".58" stroke="#8beaff" stroke-opacity=".55" stroke-width="2"/>
-    <ellipse cx="1248" cy="532" rx="184" ry="25" fill="#38baff" fill-opacity=".11" stroke="#64d8ff" stroke-opacity=".45"/>
-    <path d="M1227 548L1199 625H1297L1270 548Z" fill="#08295b" stroke="#40baff" stroke-opacity=".55" stroke-width="2"/>
-    <path d="M1248 530V445" stroke="#59cfff" stroke-width="2" opacity=".75" filter="url(#smallGlow)"/>
-    <g fill="none" stroke="#7eeaff" stroke-width="2" opacity=".8" filter="url(#smallGlow)">
-      <path d="M1248 443l-44-31 44-31 44 31Z"/>
-      <path d="M1204 412v-41l44-31 44 31v41"/>
-      <path d="M1248 371v-31"/>
-    </g>
-    <g fill="#a3efff">
-      <circle cx="1248" cy="340" r="4"/><circle cx="1204" cy="412" r="3"/><circle cx="1292" cy="412" r="3"/>
-    </g>
+  <!-- Light trails tying the original brand mark to the real room -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M430 710C650 750 790 730 970 700S1340 674 1710 720" stroke="#168fff" stroke-opacity=".55" stroke-width="3" filter="url(#glow)"/>
+    <path d="M480 26C760 -10 1020 15 1260 42S1600 70 1770 18" stroke="#4acfff" stroke-opacity=".45" stroke-width="2"/>
   </g>
-
-  <!-- Chairs -->
-  <g fill="#071d40" stroke="#3daeff" stroke-opacity=".65" stroke-width="3">
-    <path d="M1000 475q-16-80 42-91 70-12 75 58l-13 51h-89Z"/>
-    <path d="M1377 442q5-70 74-58 58 11 42 91l-15 18h-89Z"/>
-    <path d="M1128 620q-4-55 54-61 57-1 67 49l-14 40h-94Z"/>
-    <path d="M1285 608q10-50 67-49 58 6 54 61l-13 28h-94Z"/>
-  </g>
-
-  <!-- Ground plane and luminous rings -->
-  <path d="M650 570Q1200 670 1800 560V760H650Z" fill="url(#floor)"/>
-  <g fill="none" stroke="#188cff" opacity=".52">
-    <ellipse cx="1250" cy="680" rx="640" ry="95" stroke-width="2"/>
-    <ellipse cx="1250" cy="680" rx="520" ry="70" stroke-width="1.5"/>
-    <ellipse cx="1250" cy="680" rx="390" ry="46" stroke-width="1"/>
-  </g>
-  <path d="M700 630Q1180 710 1760 620" fill="none" stroke="#4bd0ff" stroke-width="3" opacity=".45" filter="url(#smallGlow)"/>
-
-  <!-- NEXUS LAB brand tile -->
-  <g>
-    <rect x="55" y="78" width="580" height="570" rx="48" fill="#00102b" opacity=".62" filter="url(#softGlow)"/>
-    <rect x="62" y="72" width="565" height="566" rx="44" fill="url(#tile)" stroke="#4f86ff" stroke-width="4"/>
-    <rect x="75" y="85" width="539" height="540" rx="35" fill="none" stroke="#9cdcff" stroke-opacity=".22" stroke-width="2"/>
-    <path d="M100 115H589" stroke="#78baff" stroke-opacity=".12"/>
-    <!-- Faceted N mark -->
-    <path d="M178 390L254 190Q261 170 281 170H329L449 359L496 203Q502 184 522 184H557Q579 184 570 207L500 427Q494 447 473 447H443Q426 447 415 430L306 274L263 423Q257 447 234 447H198Q175 447 184 422Z" fill="url(#nFace)" filter="url(#smallGlow)"/>
-    <path d="M254 190L306 274L263 423L209 423Z" fill="#39d5ff" opacity=".48"/>
-    <path d="M306 274L329 170L449 359L415 430Z" fill="#7be8ff" opacity=".44"/>
-    <path d="M449 359L496 203Q502 184 522 184H557Q579 184 570 207L500 427Z" fill="url(#nSide)" opacity=".74"/>
-    <!-- Signature orbit -->
-    <ellipse cx="369" cy="309" rx="247" ry="73" transform="rotate(-18 369 309)" fill="none" stroke="#e9fbff" stroke-width="13" opacity=".97"/>
-    <ellipse cx="369" cy="309" rx="247" ry="73" transform="rotate(-18 369 309)" fill="none" stroke="#52caff" stroke-width="3" opacity=".9" filter="url(#smallGlow)"/>
-    <circle cx="584" cy="230" r="5" fill="#fff" filter="url(#softGlow)"/>
-    <text x="345" y="526" text-anchor="middle" fill="#f3f8ff" font-family="Arial, Helvetica, sans-serif" font-size="67" font-weight="800" letter-spacing="3">NEXUS LAB</text>
-    <path d="M143 548H547" stroke="#3e9bff" stroke-opacity=".48" stroke-width="2"/>
-    <text x="345" y="592" text-anchor="middle" fill="#5ed5ff" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="600" letter-spacing=".8">Share • Connect • Collaborate</text>
-  </g>
-
-  <!-- Fine finishing highlights -->
-  <g fill="none" stroke="#5dd7ff" opacity=".52">
-    <path d="M640 180C700 150 720 148 760 150" stroke-width="2"/>
-    <path d="M638 560C700 580 735 590 790 588" stroke-width="2"/>
-    <path d="M705 164l12-12 12 12" stroke-width="2"/>
-  </g>
-  <g fill="#b8efff" filter="url(#smallGlow)">
-    <circle cx="711" cy="151" r="3"/><circle cx="741" cy="585" r="2.5"/><circle cx="1711" cy="520" r="3"/>
+  <g fill="#c6f7ff" filter="url(#glow)">
+    <circle cx="650" cy="112" r="3"/>
+    <circle cx="1710" cy="700" r="3"/>
+    <circle cx="500" cy="710" r="2.5"/>
   </g>
 </svg>
