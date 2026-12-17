@@ -136,23 +136,40 @@ h1 span {
 .play {
   display: inline-flex;
   align-items: center;
-  gap: 13px;
-  padding: 17px 24px;
-  border-radius: 8px;
+  gap: 17px;
+  min-width: 292px;
+  min-height: 78px;
+  padding: 20px 27px;
+  border: 1px solid rgba(210, 246, 255, .72);
+  border-radius: 12px;
   color: #06121b;
-  background: linear-gradient(110deg, #9ce8ff, #58bce9);
-  font-size: 12px;
+  background: linear-gradient(110deg, #b4efff, #58bce9);
+  font-size: 14px;
   font-weight: 900;
-  letter-spacing: .16em;
+  letter-spacing: .14em;
   text-decoration: none;
-  box-shadow: 0 10px 38px rgba(55, 170, 220, .2);
-  transition: transform .2s, box-shadow .2s;
+  box-shadow: 0 14px 42px rgba(55, 170, 220, .27);
+  transition: transform .2s, box-shadow .2s, filter .2s;
 }
 .play:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 15px 44px rgba(55, 170, 220, .32);
+  transform: translateY(-4px);
+  filter: brightness(1.05);
+  box-shadow: 0 20px 52px rgba(55, 170, 220, .38);
 }
-.play svg { width: 18px; height: 18px; }
+.play svg { width: 22px; height: 22px; flex: 0 0 auto; }
+.play-copy {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+}
+.play-copy strong { font-size: 14px; line-height: 1; }
+.play-copy small {
+  color: rgba(6, 18, 27, .72);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .11em;
+}
+.play .play-arrow { margin-left: auto; width: 19px; height: 19px; }
 .subnote { color: #8293a9; font-size: 11px; }
 .secondary-action {
   display: inline-flex;
@@ -258,22 +275,27 @@ h1 span {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 11px;
   width: 100%;
-  min-height: 46px;
-  padding: 13px 15px;
-  border-radius: 7px;
+  min-height: 60px;
+  padding: 16px 18px;
+  border: 1px solid rgba(210, 246, 255, .62);
+  border-radius: 9px;
   color: #06121b;
-  background: linear-gradient(110deg, #9ce8ff, #58bce9);
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: .12em;
+  background: linear-gradient(110deg, #b4efff, #58bce9);
+  font-size: 12px;
+  font-weight: 950;
+  letter-spacing: .13em;
   text-align: center;
   text-decoration: none;
-  transition: transform .2s, box-shadow .2s;
+  box-shadow: 0 9px 26px rgba(55, 170, 220, .15);
+  transition: transform .2s, box-shadow .2s, filter .2s;
 }
+.download-button svg { width: 19px; height: 19px; flex: 0 0 auto; }
 .download-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 28px rgba(55, 170, 220, .22);
+  transform: translateY(-3px);
+  filter: brightness(1.05);
+  box-shadow: 0 14px 34px rgba(55, 170, 220, .28);
 }
 .download-footnote {
   margin-top: 12px;
@@ -350,6 +372,30 @@ h1 span {
   text-decoration: none;
 }
 .top-nav a:hover { color: var(--accent); }
+.top-nav a.nav-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 11px 16px;
+  border: 1px solid rgba(190, 239, 255, .65);
+  border-radius: 8px;
+  color: #06121b;
+  background: linear-gradient(110deg, #b4efff, #58bce9);
+  font-size: 10px;
+  font-weight: 950;
+  box-shadow: 0 7px 22px rgba(55, 170, 220, .16);
+}
+.top-nav a.nav-play:hover {
+  color: #06121b;
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+.play:focus-visible, .secondary-action:focus-visible,
+.download-button:focus-visible, .top-nav a:focus-visible {
+  outline: 3px solid #f3fbff;
+  outline-offset: 4px;
+}
 .visual {
   min-height: 390px;
   position: relative;
@@ -455,6 +501,8 @@ footer {
     gap: 15px;
   }
   h1 { font-size: clamp(48px, 13vw, 70px); }
+  .play { width: min(100%, 360px); min-height: 72px; }
+  .top-nav a.nav-play { min-height: 39px; padding: 10px 12px; }
   .visual { min-height: 310px; }
   .core { width: 175px; height: 175px; }
   .core img { width: 95px; height: 95px; }
@@ -474,7 +522,7 @@ footer {
     <span>NEXUS LAB<small>SHARED DIGITAL SPACE</small></span>
   </a>
   <nav class="top-nav" aria-label="Main navigation">
-    <a href="./play/">PLAY NOW</a>
+    <a class="nav-play" href="./play/">PLAY NOW</a>
     <a href="#host-app">DOWNLOAD HOST APP</a>
   </nav>
 </header>
@@ -490,11 +538,17 @@ footer {
       browser and explore a different way to connect.
     </p>
     <div class="actions">
-      <a class="play" href="./play/">
+      <a class="play" href="./play/" aria-label="Play NEXUS LAB in your browser">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M8 5.8v12.4L19 12 8 5.8Z" fill="currentColor"/>
         </svg>
-        PLAY NOW
+        <span class="play-copy">
+          <strong>PLAY NOW</strong>
+          <small>OPEN THE 3D WORKSPACE</small>
+        </span>
+        <svg class="play-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
       </a>
       <span class="subnote">No game installation required</span>
     </div>
@@ -531,7 +585,10 @@ footer {
       <h3>Linux Host App</h3>
       <p>For 64-bit Linux desktop systems. Extract the package and run the included installer script.</p>
       <code class="filename">NEXUS-LAB-Host-linux-x86_64.zip</code>
-      <a class="download-button" href="https://github.com/kzlca/nexus-lab-host/actions/runs/49963021082/artifacts/17074661865">
+      <a class="download-button" href="https://github.com/kzlca/nexus-lab-host/actions/runs/49963021082/artifacts/17074661865" aria-label="Download the NEXUS LAB Host App for Linux">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3v11m-4-4 4 4 4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
         DOWNLOAD LINUX BUILD
       </a>
       <div class="download-footnote">Temporary verified build artifact. Download the artifact, extract it, then use the Host App ZIP and checksum inside.</div>
@@ -545,7 +602,10 @@ footer {
       <h3>Windows Host App</h3>
       <p>For 64-bit Windows. Extract the package and double-click the included installer batch file.</p>
       <code class="filename">NEXUS-LAB-Host-windows-x86_64.zip</code>
-      <a class="download-button" href="https://github.com/kzlca/nexus-lab-host/actions/runs/49964797589/artifacts/17075588890">
+      <a class="download-button" href="https://github.com/kzlca/nexus-lab-host/actions/runs/49964797589/artifacts/17075588890" aria-label="Download the NEXUS LAB Host App for Windows">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3v11m-4-4 4 4 4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
         DOWNLOAD WINDOWS BUILD
       </a>
       <div class="download-footnote">Temporary verified build artifact. Download the artifact, extract it, then use the Host App ZIP and checksum inside.</div>
