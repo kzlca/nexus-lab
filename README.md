@@ -10,11 +10,10 @@ Step into an immersive digital environment where people and ideas come together.
 
 <div align="center">
   <img
-    src="Assets/nexus-lab-screenshot1.png"
-    alt="Nexus-lab — screenshot 1"
+    src="Assets/nexus-lab-banner.svg"
+    alt="NEXUS LAB — Share, Connect, Collaborate. A cinematic view of the shared 3D workspace."
     width="100%"
   >
-  <br>
 </div>
 
 ## Choose what you want to do
