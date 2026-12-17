@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1797435242|6788418|nexus-lab-pwa-cache-v2';
+const CACHE_VERSION = '1797435242|6788418|nexus-lab-pwa-cache-v3-firefox-stream-bypass';
 /** @type {string} */
 const CACHE_PREFIX = 'NEXUS LAB-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
@@ -100,7 +100,15 @@ self.addEventListener('fetch', (event) => {
 		return;
 	}
 
-	if (isLargeAsset || isPrecachedAsset) {
+	// NEXUS_LAB_PWA_FIREFOX_LARGE_ASSET_BYPASS_V1
+	// Do not keep large WASM/PCK response streams inside a Service Worker.
+	// Let the browser's native network and HTTP-cache pipeline handle them.
+	if (isLargeAsset) {
+		console.info('[NEXUS LAB PWA] Passing large game asset directly to the browser:', relativePath);
+		return;
+	}
+
+	if (isPrecachedAsset) {
 		// Attach a lifetime promise synchronously, before any asynchronous fetch.
 		// The browser may deliver the response to Godot while this promise keeps
 		// the worker alive until Cache Storage has finished writing the full file.
